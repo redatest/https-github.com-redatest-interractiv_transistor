@@ -12,7 +12,7 @@ export default defineConfig(() => {
         ? ghRepo.endsWith('.github.io')
           ? '/'
           : `/${ghRepo}/`
-        : '/interractiv_transistor/'
+        : '/interactive-transistor-book/'
       : '/';
 
   return {

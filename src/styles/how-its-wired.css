@@ -163,13 +163,13 @@ html:not(.dark) .workbench-mat {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background-color: #e8f1f4 !important;
+  background-color: #102a3b !important;
   background-image:
-    radial-gradient(ellipse at 50% 42%, rgba(39, 158, 178, .18), transparent 58%),
-    linear-gradient(rgba(26, 113, 139, .13) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(26, 113, 139, .13) 1px, transparent 1px),
-    linear-gradient(rgba(26, 113, 139, .045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(26, 113, 139, .045) 1px, transparent 1px) !important;
+    radial-gradient(ellipse at 50% 42%, rgba(34, 211, 238, .22), transparent 58%),
+    linear-gradient(rgba(104, 190, 211, .15) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(104, 190, 211, .15) 1px, transparent 1px),
+    linear-gradient(rgba(104, 190, 211, .05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(104, 190, 211, .05) 1px, transparent 1px) !important;
   background-size: auto, 40px 40px, 40px 40px, 8px 8px, 8px 8px !important;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.65), inset 0 -22px 50px rgba(25, 87, 105, .08);
 }
@@ -224,4 +224,73 @@ html:not(.dark) .flow-active-rev { filter: drop-shadow(0 0 2px rgba(8,127,155,.2
 @media (prefers-reduced-motion: reduce) {
   html:not(.dark) main > div { animation: none; }
   html:not(.dark) button { transition: none; }
+}
+
+
+/* Landing-page instrument panel */
+.hw-lab-hero {
+  min-height: 310px;
+  color: #f8fafc;
+  background:
+    radial-gradient(ellipse at 85% 15%, rgba(8,145,178,.32), transparent 36%),
+    radial-gradient(ellipse at 10% 100%, rgba(14,116,144,.28), transparent 42%),
+    linear-gradient(118deg, #102334 0%, #142f42 52%, #10283b 100%);
+  box-shadow: 0 22px 55px rgba(20, 48, 66, .16), inset 0 1px 0 rgba(255,255,255,.12);
+}
+.hw-lab-hero:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: .18;
+  background-image: linear-gradient(rgba(148,210,225,.2) 1px, transparent 1px), linear-gradient(90deg, rgba(148,210,225,.2) 1px, transparent 1px);
+  background-size: 34px 34px;
+  mask-image: linear-gradient(90deg, black, transparent 92%);
+  pointer-events: none;
+}
+.hw-hero-instrument {
+  position: relative;
+  padding: 18px;
+  border: 1px solid rgba(148,210,225,.24);
+  border-radius: 18px;
+  background: rgba(5, 20, 32, .56);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 16px 36px rgba(0,0,0,.16);
+  backdrop-filter: blur(10px);
+}
+.hw-hero-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 11px;
+  border: 1px solid rgba(148,210,225,.23);
+  border-radius: 999px;
+  background: rgba(255,255,255,.07);
+  color: #d9edf4;
+  font-size: 11px;
+  font-weight: 600;
+}
+.hw-live-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 0 4px rgba(74,222,128,.13), 0 0 12px rgba(74,222,128,.75);
+  animation: hw-live-pulse 1.8s ease-in-out infinite;
+}
+.hw-signal-trace { stroke-dasharray: 8 7; animation: hw-signal-move 2.8s linear infinite; }
+.hw-hero-orbit {
+  position: absolute;
+  width: 340px;
+  height: 340px;
+  right: -190px;
+  top: -220px;
+  border: 1px solid rgba(103,232,249,.18);
+  border-radius: 50%;
+  box-shadow: 0 0 0 34px rgba(103,232,249,.025), 0 0 0 70px rgba(103,232,249,.02);
+  pointer-events: none;
+}
+@keyframes hw-live-pulse { 50% { opacity: .55; box-shadow: 0 0 0 7px rgba(74,222,128,.06), 0 0 18px rgba(74,222,128,.8); } }
+@keyframes hw-signal-move { to { stroke-dashoffset: -60; } }
+@media (prefers-reduced-motion: reduce) {
+  .hw-live-dot, .hw-signal-trace { animation: none; }
 }

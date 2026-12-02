@@ -26,8 +26,6 @@ export const DarlingtonBlenderScene: React.FC<{ lang: Lang }> = ({ lang }) => {
   const outputMa = Math.min(theoreticalMa, loadLimitMa);
   const saturated = theoreticalMa >= loadLimitMa;
   const ledPower = Math.max(0.12, Math.min(1, outputMa / loadLimitMa));
-  const baseVoltage = 0.68;
-  const emitter1 = 0.68;
   const emitter2 = 1.36;
 
   const startDrag = (event: React.PointerEvent<HTMLDivElement>) => {

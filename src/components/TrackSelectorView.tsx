@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, BookOpen, Cpu, GitFork } from 'lucide-react';
+import { ArrowRight, BookOpen, Cpu, GitFork, Activity, CircuitBoard, Zap } from 'lucide-react';
 import { Lang, tr } from '../types';
 
 interface Props {
@@ -51,6 +51,46 @@ export const TrackSelectorView: React.FC<Props> = ({
             'Explore circuit physics through 3D PCBs, IEEE schematics, hydraulic analogies, real circuit catalogs, and interactive lab tools.'
           )}
         </p>
+      </section>
+
+      {/* Immersive laboratory introduction */}
+      <section className="hw-lab-hero relative overflow-hidden rounded-3xl p-6 sm:p-8 lg:p-10">
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-[1.35fr_.65fr] gap-8 items-center">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-cyan-300/25 bg-cyan-300/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[.16em] text-cyan-100">
+              <span className="hw-live-dot" />
+              {tr(lang, 'Laboratoire virtuel · Simulation en direct', 'مختبر افتراضي · محاكاة مباشرة', 'Virtual lab · Live simulation')}
+            </div>
+            <h2 className="mt-5 max-w-3xl text-2xl sm:text-3xl lg:text-4xl font-bold leading-tight text-white">
+              {tr(lang, 'Comprendre un circuit en le faisant fonctionner.', 'افهم الدارة من خلال تشغيلها وتجربتها.', 'Understand a circuit by making it work.')}
+            </h2>
+            <p className="mt-3 max-w-2xl text-sm sm:text-base leading-relaxed text-slate-200">
+              {tr(lang, 'Modifiez les composants, observez le courant circuler et reliez chaque mesure à son équation. Un laboratoire interactif, pas un simple catalogue de schémas.', 'غيّر المكوّنات، راقب حركة التيار، واربط كل قياس بمعادلته. مختبر تفاعلي وليس مجرد دليل للمخططات.', 'Change component values, watch current flow, and connect every measurement to its equation. An interactive lab, not just a schematic catalog.')}
+            </p>
+            <div className="mt-6 flex flex-wrap gap-2">
+              <span className="hw-hero-chip"><CircuitBoard className="h-3.5 w-3.5" /> {tr(lang, 'Montages interactifs', 'دوائر تفاعلية', 'Interactive circuits')}</span>
+              <span className="hw-hero-chip"><Activity className="h-3.5 w-3.5" /> {tr(lang, 'Mesures dynamiques', 'قياسات مباشرة', 'Live measurements')}</span>
+              <span className="hw-hero-chip"><Zap className="h-3.5 w-3.5" /> {tr(lang, 'Physique appliquée', 'فيزياء تطبيقية', 'Applied physics')}</span>
+            </div>
+          </div>
+          <div className="hw-hero-instrument" aria-label="Laboratory telemetry preview">
+            <div className="flex items-center justify-between text-[10px] font-mono-num uppercase tracking-[.18em] text-cyan-100/70">
+              <span>LIVE / DC LAB</span><span className="flex items-center gap-1.5"><span className="hw-live-dot" /> SYSTEM READY</span>
+            </div>
+            <svg viewBox="0 0 340 142" className="mt-4 w-full" role="img" aria-label="Animated electrical signal">
+              <defs><linearGradient id="hwTrace" x1="0" x2="1"><stop offset="0" stopColor="#22d3ee" stopOpacity=".2"/><stop offset=".5" stopColor="#67e8f9"/><stop offset="1" stopColor="#fbbf24"/></linearGradient></defs>
+              <path d="M0 28H340M0 71H340M0 114H340M42 0V142M127 0V142M212 0V142M297 0V142" stroke="rgba(148,197,215,.13)" strokeWidth="1"/>
+              <path d="M0 90 L32 90 L48 90 L62 30 L77 30 L93 90 L126 90 L142 90 L157 48 L172 48 L188 90 L220 90 L236 90 L251 17 L266 17 L282 90 L340 90" fill="none" stroke="url(#hwTrace)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="hw-signal-trace"/>
+              <circle cx="251" cy="17" r="5" fill="#fbbf24"/><circle cx="251" cy="17" r="11" fill="#fbbf24" opacity=".16"/>
+            </svg>
+            <div className="grid grid-cols-3 gap-2 mt-2">
+              <div><div className="text-[10px] text-slate-400">VOLTAGE</div><div className="font-mono-num text-lg text-white">12.0 V</div></div>
+              <div><div className="text-[10px] text-slate-400">CURRENT</div><div className="font-mono-num text-lg text-cyan-300">24 mA</div></div>
+              <div><div className="text-[10px] text-slate-400">STATUS</div><div className="font-mono-num text-lg text-emerald-300">ACTIVE</div></div>
+            </div>
+          </div>
+        </div>
+        <div className="hw-hero-orbit" aria-hidden="true" />
       </section>
 
       {/* Three Primary Track Cards */}

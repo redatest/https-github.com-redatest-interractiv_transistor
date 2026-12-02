@@ -25,7 +25,7 @@ export default function App() {
   const [mosfetView, setMosfetView] = useState<AppView>('chapters');
   const [kirchhoffView, setKirchhoffView] = useState<AppView>('chapters');
   const [lang, setLang] = useState<Lang>('fr');
-  const [dark, setDark] = useState<boolean>(false);
+  const [dark, setDark] = useState<boolean>(true);
   const [teacherMode, setTeacherMode] = useState<boolean>(false);
   const [muted, setMuted] = useState<boolean>(false);
 

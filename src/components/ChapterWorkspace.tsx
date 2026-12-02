@@ -26,6 +26,7 @@ import { computeBjtVoltageSteps } from '../utils/voltageCalculations';
 import { ExampleOperationBox } from './ExampleOperationBox';
 import { AmplifierAnalogy, AmplifierBoard, AmplifierScope } from './AmplifierViews';
 import { AMP_DEFAULTS } from '../utils/amplifier';
+import { DarlingtonBlenderScene } from './DarlingtonBlenderScene';
 
 interface Props {
   chapters: ChapterDef[];
@@ -457,7 +458,8 @@ export const ChapterWorkspace: React.FC<Props> = ({
 
           {/* Visual Stage Content */}
           {stageView === 'board3d' && chapter.id === 10 && <AmplifierBoard params={params} lang={lang} />}
-          {stageView === 'board3d' && chapter.id !== 10 && (
+          {stageView === 'board3d' && chapter.id === 4 && <DarlingtonBlenderScene lang={lang} />}
+          {stageView === 'board3d' && chapter.id !== 10 && chapter.id !== 4 && (
             <InteractiveBoard3D
               params={params}
               sim={sim}

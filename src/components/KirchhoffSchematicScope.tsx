@@ -71,7 +71,9 @@ export const KirchhoffSchematicScope: React.FC<Props> = ({ params, sim, lang }) 
         <div className="flex items-center justify-between text-xs font-mono-num text-stone-600 dark:text-stone-300 mb-2">
           <span>{tr(lang, 'Schéma IEEE & Sens Conventionnels', 'المخطط القياسي واتجاهات الجهد والتيار', 'IEEE Schematic & Loop Orientation')}</span>
           <span className="text-emerald-700 dark:text-emerald-400 font-bold">
-            V_A = {sim.vA.toFixed(2)} V
+            {sim.rEq !== undefined
+              ? `R_eq = ${formatOhm(Math.round(sim.rEq))} · V_A = ${sim.vA.toFixed(2)} V`
+              : `V_A = ${sim.vA.toFixed(2)} V`}
           </span>
         </div>
 
@@ -99,108 +101,209 @@ export const KirchhoffSchematicScope: React.FC<Props> = ({ params, sim, lang }) 
             E₁={params.e1.toFixed(1)}V
           </text>
 
-          {/* Top rail & R1 */}
-          <line x1="65" y1="35" x2="140" y2="35" stroke="#475569" strokeWidth="2.2" />
-          <rect x="140" y="25" width="60" height="20" rx="2" fill="#fffbeb" stroke="#d97706" strokeWidth="2" />
-          <text x="170" y="38" textAnchor="middle" fontSize="9.5" fontFamily="monospace" fontWeight="700" fill="#92400e">
-            {top === 'internal-resistance' ? `r_i ${params.rInternal}Ω` : `R₁ ${formatOhm(params.r1)}`}
-          </text>
-          <text x="170" y="17" textAnchor="middle" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#0284c7">
-            U₁ = {(top === 'internal-resistance' ? sim.uInternal : sim.u1).toFixed(2)}V
-          </text>
-
-          {/* Wire from R1 to Junction A */}
-          <line x1="200" y1="35" x2="275" y2="35" stroke="#475569" strokeWidth="2.2" markerEnd="url(#arrowAmber)" />
-          <circle cx="275" cy="35" r="4.5" fill="#0284c7" />
-          <text x="275" y="21" textAnchor="middle" fontSize="9.5" fontFamily="monospace" fontWeight="700" fill="#0284c7">
-            A ({sim.vA.toFixed(2)}V)
-          </text>
-
-          {/* Center vertical branch (R2 or R3) */}
-          <line x1="275" y1="35" x2="275" y2="80" stroke="#475569" strokeWidth="2.2" />
-          <rect x="263" y="80" width="24" height="54" rx="2" fill="#f0f9ff" stroke="#0284c7" strokeWidth="2" />
-          <text x="295" y="102" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#0369a1">
-            {top === 'two-mesh-millman' ? `R₃ ${formatOhm(params.r3)}` : `R₂ ${formatOhm(params.r2)}`}
-          </text>
-          <text x="295" y="115" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#059669">
-            {top === 'two-mesh-millman' ? `${sim.i3MA.toFixed(1)}mA` : `${sim.u2.toFixed(2)}V`}
-          </text>
-          <line x1="275" y1="134" x2="275" y2="180" stroke="#475569" strokeWidth="2.2" />
-
-          {/* Optional Right Mesh / Load / Second Source */}
-          {(top === 'loaded-divider' || top === 'parallel-2' || top === 'parallel-3' || top === 'two-mesh-millman' || top === 'dual-sources' || top === 'wheatstone-bridge' || top === 'led-parallel-trap' || top === 'thevenin-equiv') && (
+          {top === 'parallel-2' || top === 'parallel-3' ? (
+            /* DEDICATED TRUE PARALLEL IEEE SCHEMATIC */
             <g>
-              <line x1="275" y1="35" x2="410" y2="35" stroke="#475569" strokeWidth="2.2" />
-              {top === 'two-mesh-millman' && (
+              {/* Top & Bottom Parallel Rails */}
+              <line
+                x1="65"
+                y1="35"
+                x2={top === 'parallel-3' ? 405 : 315}
+                y2="35"
+                stroke="#475569"
+                strokeWidth="2.2"
+                markerEnd="url(#arrowAmber)"
+              />
+              <line
+                x1="65"
+                y1="180"
+                x2={top === 'parallel-3' ? 405 : 315}
+                y2="180"
+                stroke="#475569"
+                strokeWidth="2.2"
+              />
+
+              {/* Branch 1: R1 */}
+              <circle cx="190" cy="35" r="4" fill="#0284c7" />
+              <line x1="190" y1="35" x2="190" y2="76" stroke="#475569" strokeWidth="2.2" />
+              <rect x="178" y="76" width="24" height="58" rx="2" fill="#fffbeb" stroke="#d97706" strokeWidth="2" />
+              <text x="208" y="100" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#92400e">
+                R₁ {formatOhm(params.r1)}
+              </text>
+              <text x="208" y="114" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#0284c7">
+                {sim.i1MA.toFixed(1)}mA
+              </text>
+              <line x1="190" y1="134" x2="190" y2="180" stroke="#475569" strokeWidth="2.2" />
+
+              {/* Branch 2: R2 */}
+              <circle cx="315" cy="35" r="4" fill="#0284c7" />
+              <line x1="315" y1="35" x2="315" y2="76" stroke="#475569" strokeWidth="2.2" />
+              <rect x="303" y="76" width="24" height="58" rx="2" fill="#f0f9ff" stroke="#0284c7" strokeWidth="2" />
+              <text x="333" y="100" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#0369a1">
+                R₂ {formatOhm(params.r2)}
+              </text>
+              <text x="333" y="114" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#059669">
+                {sim.i2MA.toFixed(1)}mA
+              </text>
+              <line x1="315" y1="134" x2="315" y2="180" stroke="#475569" strokeWidth="2.2" />
+
+              {/* Branch 3: R3 (optional) */}
+              {top === 'parallel-3' && (
+                <g>
+                  <circle cx="405" cy="35" r="4" fill="#0284c7" />
+                  <line x1="405" y1="35" x2="405" y2="76" stroke="#475569" strokeWidth="2.2" />
+                  <rect x="393" y="76" width="24" height="58" rx="2" fill="#fff7ed" stroke="#ea580c" strokeWidth="2" />
+                  <text x="423" y="100" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#c2410c">
+                    R₃ {formatOhm(params.r3)}
+                  </text>
+                  <text x="423" y="114" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#ea580c">
+                    {sim.i3MA.toFixed(1)}mA
+                  </text>
+                  <line x1="405" y1="134" x2="405" y2="180" stroke="#475569" strokeWidth="2.2" />
+                </g>
+              )}
+
+              <text x="125" y="23" textAnchor="middle" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#d97706">
+                I_tot = {sim.iTotalMA.toFixed(1)} mA
+              </text>
+              <text x="252" y="23" textAnchor="middle" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#059669">
+                U₁ = U₂ = {sim.vA.toFixed(2)} V
+              </text>
+            </g>
+          ) : (
+            /* SERIES, DIVIDER, 2-MESH, BRIDGE, THÉVENIN IEEE SCHEMATIC */
+            <g>
+              {top === 'series-3r' ? (
                 <>
-                  <rect x="315" y="25" width="55" height="20" rx="2" fill="#f0f9ff" stroke="#0284c7" strokeWidth="2" />
-                  <text x="342" y="38" textAnchor="middle" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#0369a1">
+                  {/* Top rail with R1 and R2 in series */}
+                  <line x1="65" y1="35" x2="95" y2="35" stroke="#475569" strokeWidth="2.2" />
+                  <rect x="95" y="25" width="56" height="20" rx="2" fill="#fffbeb" stroke="#d97706" strokeWidth="2" />
+                  <text x="123" y="38" textAnchor="middle" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#92400e">
+                    R₁ {formatOhm(params.r1)}
+                  </text>
+                  <text x="123" y="17" textAnchor="middle" fontSize="8.5" fontFamily="monospace" fontWeight="700" fill="#0284c7">
+                    U₁={sim.u1.toFixed(2)}V
+                  </text>
+                  <line x1="151" y1="35" x2="182" y2="35" stroke="#475569" strokeWidth="2.2" />
+                  <rect x="182" y="25" width="56" height="20" rx="2" fill="#f0f9ff" stroke="#0284c7" strokeWidth="2" />
+                  <text x="210" y="38" textAnchor="middle" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#0369a1">
                     R₂ {formatOhm(params.r2)}
                   </text>
-                </>
-              )}
-              <line x1="410" y1="35" x2="410" y2="80" stroke="#475569" strokeWidth="2.2" />
-              {top === 'dual-sources' || top === 'two-mesh-millman' ? (
-                <>
-                  <circle cx="410" cy="105" r="20" fill="#ffffff" stroke="#0284c7" strokeWidth="2.2" />
-                  <text x="410" y="99" textAnchor="middle" fontSize="11" fontWeight="800" fill="#0284c7">
-                    {top === 'dual-sources' && !params.secondSourceOpposing ? '−' : '+'}
+                  <text x="210" y="17" textAnchor="middle" fontSize="8.5" fontFamily="monospace" fontWeight="700" fill="#059669">
+                    U₂={sim.u2.toFixed(2)}V
                   </text>
-                  <text x="410" y="117" textAnchor="middle" fontSize="12" fontWeight="800" fill="#475569">
-                    {top === 'dual-sources' && !params.secondSourceOpposing ? '+' : '−'}
-                  </text>
-                  <text x="435" y="108" fontSize="9.5" fontFamily="monospace" fontWeight="700" fill="#0369a1">
-                    E₂={params.e2.toFixed(1)}V
-                  </text>
+                  <line x1="238" y1="35" x2="275" y2="35" stroke="#475569" strokeWidth="2.2" markerEnd="url(#arrowAmber)" />
                 </>
               ) : (
                 <>
-                  <rect x="398" y="80" width="24" height="54" rx="2" fill="#fff7ed" stroke="#ea580c" strokeWidth="2" />
-                  <text x="428" y="104" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#c2410c">
-                    {top === 'loaded-divider' || top === 'thevenin-equiv' ? `R_L` : top === 'wheatstone-bridge' ? `B (${sim.vB.toFixed(1)}V)` : `R_br`}
+                  {/* Top rail & R1 */}
+                  <line x1="65" y1="35" x2="140" y2="35" stroke="#475569" strokeWidth="2.2" />
+                  <rect x="140" y="25" width="60" height="20" rx="2" fill="#fffbeb" stroke="#d97706" strokeWidth="2" />
+                  <text x="170" y="38" textAnchor="middle" fontSize="9.5" fontFamily="monospace" fontWeight="700" fill="#92400e">
+                    {top === 'internal-resistance' ? `r_i ${params.rInternal}Ω` : `R₁ ${formatOhm(params.r1)}`}
                   </text>
-                  <text x="428" y="117" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#ea580c">
-                    {top === 'loaded-divider' || top === 'thevenin-equiv' ? `${sim.iLoadMA.toFixed(1)}mA` : `${sim.i2MA.toFixed(1)}mA`}
+                  <text x="170" y="17" textAnchor="middle" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#0284c7">
+                    U₁ = {(top === 'internal-resistance' ? sim.uInternal : sim.u1).toFixed(2)}V
                   </text>
+                  {/* Wire from R1 to Junction A */}
+                  <line x1="200" y1="35" x2="275" y2="35" stroke="#475569" strokeWidth="2.2" markerEnd="url(#arrowAmber)" />
                 </>
               )}
-              <line x1="410" y1="125" x2="410" y2="180" stroke="#475569" strokeWidth="2.2" />
-              <line x1="275" y1="180" x2="410" y2="180" stroke="#475569" strokeWidth="2.2" />
 
-              {/* Mesh 2 Loop Arrow */}
+              <circle cx="275" cy="35" r="4.5" fill="#0284c7" />
+              <text x="275" y="21" textAnchor="middle" fontSize="9.5" fontFamily="monospace" fontWeight="700" fill="#0284c7">
+                {top === 'series-3r' ? `B (${sim.vB.toFixed(2)}V)` : `A (${sim.vA.toFixed(2)}V)`}
+              </text>
+
+              {/* Center vertical branch (R2 or R3) */}
+              <line x1="275" y1="35" x2="275" y2="80" stroke="#475569" strokeWidth="2.2" />
+              <rect x="263" y="80" width="24" height="54" rx="2" fill="#f0f9ff" stroke="#0284c7" strokeWidth="2" />
+              <text x="295" y="102" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#0369a1">
+                {top === 'two-mesh-millman' || top === 'series-3r' ? `R₃ ${formatOhm(params.r3)}` : `R₂ ${formatOhm(params.r2)}`}
+              </text>
+              <text x="295" y="115" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#059669">
+                {top === 'two-mesh-millman' ? `${sim.i3MA.toFixed(1)}mA` : `${(top === 'series-3r' ? sim.u3 : sim.u2).toFixed(2)}V`}
+              </text>
+              <line x1="275" y1="134" x2="275" y2="180" stroke="#475569" strokeWidth="2.2" />
+
+              {/* Optional Right Mesh / Load / Second Source */}
+              {(top === 'loaded-divider' || top === 'two-mesh-millman' || top === 'dual-sources' || top === 'wheatstone-bridge' || top === 'led-parallel-trap' || top === 'thevenin-equiv') && (
+                <g>
+                  <line x1="275" y1="35" x2="410" y2="35" stroke="#475569" strokeWidth="2.2" />
+                  {top === 'two-mesh-millman' && (
+                    <>
+                      <rect x="315" y="25" width="55" height="20" rx="2" fill="#f0f9ff" stroke="#0284c7" strokeWidth="2" />
+                      <text x="342" y="38" textAnchor="middle" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#0369a1">
+                        R₂ {formatOhm(params.r2)}
+                      </text>
+                    </>
+                  )}
+                  <line x1="410" y1="35" x2="410" y2="80" stroke="#475569" strokeWidth="2.2" />
+                  {top === 'dual-sources' || top === 'two-mesh-millman' ? (
+                    <>
+                      <circle cx="410" cy="105" r="20" fill="#ffffff" stroke="#0284c7" strokeWidth="2.2" />
+                      <text x="410" y="99" textAnchor="middle" fontSize="11" fontWeight="800" fill="#0284c7">
+                        {top === 'dual-sources' && !params.secondSourceOpposing ? '−' : '+'}
+                      </text>
+                      <text x="410" y="117" textAnchor="middle" fontSize="12" fontWeight="800" fill="#475569">
+                        {top === 'dual-sources' && !params.secondSourceOpposing ? '+' : '−'}
+                      </text>
+                      <text x="435" y="108" fontSize="9.5" fontFamily="monospace" fontWeight="700" fill="#0369a1">
+                        E₂={params.e2.toFixed(1)}V
+                      </text>
+                    </>
+                  ) : (
+                    <>
+                      <rect x="398" y="80" width="24" height="54" rx="2" fill="#fff7ed" stroke="#ea580c" strokeWidth="2" />
+                      <text x="428" y="104" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#c2410c">
+                        {top === 'loaded-divider' || top === 'thevenin-equiv' ? `R_L` : top === 'wheatstone-bridge' ? `B (${sim.vB.toFixed(1)}V)` : `R_br`}
+                      </text>
+                      <text x="428" y="117" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#ea580c">
+                        {top === 'loaded-divider' || top === 'thevenin-equiv' ? `${sim.iLoadMA.toFixed(1)}mA` : `${sim.i2MA.toFixed(1)}mA`}
+                      </text>
+                    </>
+                  )}
+                  <line x1="410" y1="125" x2="410" y2="180" stroke="#475569" strokeWidth="2.2" />
+                  <line x1="275" y1="180" x2="410" y2="180" stroke="#475569" strokeWidth="2.2" />
+
+                  {/* Mesh 2 Loop Arrow */}
+                  <path
+                    d="M 320 148 A 26 26 0 1 1 368 148"
+                    fill="none"
+                    stroke="#059669"
+                    strokeWidth="1.6"
+                    strokeDasharray="3 3"
+                    markerEnd="url(#arrowEmerald)"
+                  />
+                  <text x="344" y="138" textAnchor="middle" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#059669">
+                    M2
+                  </text>
+                </g>
+              )}
+
+              {/* Ground Return Rail */}
+              <line x1="65" y1="180" x2="275" y2="180" stroke="#475569" strokeWidth="2.2" />
+
+              {/* Mesh 1 Loop Arrow */}
               <path
-                d="M 320 148 A 26 26 0 1 1 368 148"
+                d="M 140 135 A 30 30 0 1 1 200 135"
                 fill="none"
-                stroke="#059669"
+                stroke="#0284c7"
                 strokeWidth="1.6"
                 strokeDasharray="3 3"
-                markerEnd="url(#arrowEmerald)"
+                markerEnd="url(#arrowSky)"
               />
-              <text x="344" y="138" textAnchor="middle" fontSize="9" fontFamily="monospace" fontWeight="700" fill="#059669">
-                M2
+              <text x="170" y="122" textAnchor="middle" fontSize="9.5" fontFamily="monospace" fontWeight="700" fill="#0284c7">
+                M1 ({sim.i1MA.toFixed(1)}mA)
               </text>
             </g>
           )}
 
-          {/* Ground Return Rail */}
-          <line x1="65" y1="180" x2="275" y2="180" stroke="#475569" strokeWidth="2.2" />
+          {/* Ground Symbol */}
           <line x1="160" y1="180" x2="160" y2="195" stroke="#475569" strokeWidth="2" />
           <line x1="148" y1="195" x2="172" y2="195" stroke="#475569" strokeWidth="2" />
           <line x1="152" y1="200" x2="168" y2="200" stroke="#475569" strokeWidth="2" />
           <line x1="156" y1="205" x2="164" y2="205" stroke="#475569" strokeWidth="2" />
-
-          {/* Mesh 1 Loop Arrow */}
-          <path
-            d="M 140 135 A 30 30 0 1 1 200 135"
-            fill="none"
-            stroke="#0284c7"
-            strokeWidth="1.6"
-            strokeDasharray="3 3"
-            markerEnd="url(#arrowSky)"
-          />
-          <text x="170" y="122" textAnchor="middle" fontSize="9.5" fontFamily="monospace" fontWeight="700" fill="#0284c7">
-            M1 ({sim.i1MA.toFixed(1)}mA)
-          </text>
         </svg>
 
         {/* Live Equation Proof Box */}

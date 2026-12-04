@@ -278,7 +278,7 @@ export default function App() {
               {track === 'mosfet'
                 ? tr(lang, 'Filière MOSFET · Effet de Champ & Puissance', 'مسار MOSFET · تأثير المجال والقدرة', 'MOSFET Track · Field-Effect & Power')
                 : track === 'kirchhoff'
-                ? tr(lang, 'Filière Kirchhoff & Thévenin · Loi des Mailles, des Nœuds & Équivalent (E_th, R_th)', 'مسار كيرشوف وثيفنان · الحلقات والعقد ومكافئ ثيفنان', 'Kirchhoff & Thévenin Track · KVL, KCL & (E_th, R_th)')
+                ? tr(lang, 'Filière Kirchhoff & Thévenin · Série/Parallèle, Mailles, Nœuds & (E_th, R_th)', 'مسار كيرشوف وثيفنان · التوالي والتوازي، الحلقات، العقد ومكافئ ثيفنان', 'Kirchhoff & Thévenin Track · Series/Parallel, KVL, KCL & (E_th, R_th)')
                 : track === 'bjt'
                 ? `1-100 Transistor Circuits · Colin Mitchell · ${tr(lang, 'BJT Bipolaire', 'BJT ثنائي القطب', 'BJT Bipolar')}`
                 : tr(lang, 'Électronique Interactive · BJT, MOSFET & Kirchhoff', 'الإلكترونيات التفاعلية · BJT و MOSFET وكيرشوف', 'Interactive Electronics · BJT, MOSFET & Kirchhoff')}
@@ -515,9 +515,9 @@ export default function App() {
               : track === 'kirchhoff'
               ? tr(
                   lang,
-                  'Cours interactif Kirchhoff & Thévenin : KVL, KCL, Millman, pont de Wheatstone & modèle (E_th, R_th)',
-                  'دورة كيرشوف وثيفنان التفاعلية: الحلقات، العقد، ميلمان، جسر ويتستون ونموذج ثيفنان',
-                  'Interactive Kirchhoff & Thévenin Course: KVL, KCL, Millman, Wheatstone Bridge & (E_th, R_th)'
+                  'Cours interactif Circuits & Kirchhoff : Série/Parallèle, KVL, KCL, Millman, pont de Wheatstone & Thévenin',
+                  'دورة الدارات وكيرشوف التفاعلية: التوالي والتوازي، الحلقات، العقد، ميلمان وثيفنان',
+                  'Interactive Circuits & Kirchhoff Course: Series/Parallel, KVL, KCL, Millman, Wheatstone & Thévenin'
                 )
               : tr(
                   lang,

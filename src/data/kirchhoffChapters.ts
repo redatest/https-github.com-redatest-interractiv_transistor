@@ -3,8 +3,260 @@ import { ChapterDef } from '../types';
 export const KIRCHHOFF_CHAPTERS: ChapterDef[] = [
   {
     id: 1,
+    slug: 'series-resistors',
+    pageRef: 'Ch. 1 · Série',
+    title: {
+      fr: 'Résistances en Série : Additionner les Obstacles',
+      ar: 'المقاومات على التوالي: جمع العوائق الكهربائية',
+      en: 'Resistors in Series: Adding Obstacles Together',
+    },
+    subtitle: {
+      fr: 'Avant d’analyser les mailles complexes, découvrez pourquoi deux résistances placées bout à bout additionnent leurs valeurs (R_eq = R₁ + R₂) et freinent d’autant le courant.',
+      ar: 'قبل تحليل الشبكات المعقدة، تعلّم لماذا تُجمع قيم المقاومات الموصولة الواحدة تلو الأخرى (R_eq = R₁ + R₂) وكيف يتوزع الجهد عليها بالتناسب.',
+      en: 'Before solving multi-loop circuits, see why resistors placed end-to-end add directly (R_eq = R₁ + R₂) and share the same current.',
+    },
+    analogyTitle: {
+      fr: 'Deux passages étroits à la queue leu leu',
+      ar: 'ممرّان ضيّقان متتاليان في طريق واحد',
+      en: 'Two Narrow Toll Gates in a Single Lane',
+    },
+    analogyText: {
+      fr: 'Imaginez une route à voie unique où chaque voiture doit franchir un premier rétrécissement R₁, puis un second R₂. Aucun raccourci n’existe : chaque véhicule (électron) subit les deux freins l’un après l’autre, donc la difficulté totale s’additionne (R_eq = R₁ + R₂) et le débit I diminue.',
+      ar: 'تخيّل طريقاً بمسرب واحد يضطر فيه كل سائق لعبور تضييق أول R₁ ثم تضييق ثانٍ R₂ دون أي طريق بديل. يواجه كل إلكترون المقاومتين معاً الواحدة تلو الأخرى، لذا تُجمع الصعوبتان (R_eq = R₁ + R₂) ويقل التدفق العام I.',
+      en: 'Picture a single-lane road where every car passes through narrow gate R₁ followed immediately by gate R₂. With no alternate route, every electron experiences both restrictions back-to-back—so total opposition adds up (R_eq = R₁ + R₂) and traffic slows down.',
+    },
+    theory: [
+      {
+        fr: 'Reconnaître un montage SÉRIE : deux résistances sont en série lorsqu’elles sont reliées bout à bout par un fil unique sans aucun embranchement entre elles. Conséquence immédiate : le MÊME courant I traverse R₁, R₂ et R₃.',
+        ar: 'تعرّف التوصيل على التوالي: تكون المقاومات على التوالي عندما تُربط الواحدة تلو الأخرى بسلك وحيد دون أي تفرّع بينها، فيمرّ فيها جميعاً نفس التيار I.',
+        en: 'Spotting SERIES: resistors are in series when connected end-to-end with no side branch between them, forcing the EXACT SAME current I through every part.',
+      },
+      {
+        fr: 'Calcul de la résistance équivalente : on additionne simplement les valeurs, R_eq = R₁ + R₂ (+ R₃). Règle de contrôle infaillible : R_eq est TOUJOURS strictement plus grande que la plus grande des résistances !',
+        ar: 'المقاومة المكافئة: نجمع القيم مباشرةً R_eq = R₁ + R₂ (+ R₃). قاعدة التحقق السريعة: R_eq أكبر دائماً من أكبر مقاومة منفردة!',
+        en: 'Equivalent resistance adds directly: R_eq = R₁ + R₂ (+ R₃). Sanity check: total R_eq is ALWAYS strictly larger than the largest single resistor.',
+      },
+      {
+        fr: 'Partage de tension et de puissance : puisque I est identique partout, la loi d’Ohm (U_k = R_k · I) montre que la plus grosse résistance prend la plus grande chute de tension et chauffe le plus (P_k = R_k · I²).',
+        ar: 'توزّع الجهد والقدرة: بما أن التيار موحّد، فإن المقاومة الأكبر تأخذ النصيب الأكبر من الجهد (U_k = R_k · I) وتبدّد حرارة أكثر (P_k = R_k · I²).',
+        en: 'Voltage & heat sharing: because I is shared, Ohm’s law (U_k = R_k · I) guarantees the biggest resistor takes the largest voltage drop and dissipates the most heat.',
+      },
+      {
+        fr: 'Astuce d’atelier : en pratique, on met des résistances en série pour fabriquer une valeur absente du tiroir (ex. 1 kΩ + 2,2 kΩ = 3,2 kΩ) ou pour partager la chaleur entre deux résistances identiques.',
+        ar: 'حيلة عملية: نستخدم التوصيل على التوالي لصنع قيمة مقاومة غير متوفرة لدينا (مثلاً 1kΩ + 2.2kΩ = 3.2kΩ) أو لتقسيم الحرارة على مقاومتين.',
+        en: 'Bench trick: engineers wire resistors in series to build custom non-standard values (e.g. 1 kΩ + 2.2 kΩ = 3.2 kΩ) or split power dissipation across two bodies.',
+      },
+    ],
+    formula: 'R_eq = R₁ + R₂ (+ R₃)   ·   I = E / R_eq   ·   U_k = R_k · I',
+    formulaVars: [
+      { symbol: 'R_eq', meaning: { fr: 'Résistance équivalente totale (somme)', ar: 'المقاومة المكافئة الكلية (المجموع)', en: 'Total equivalent series resistance' }, unit: 'Ω' },
+      { symbol: 'I', meaning: { fr: 'Courant identique dans toute la chaîne', ar: 'التيار المشترك في السلسلة كلها', en: 'Common series current' }, unit: 'mA' },
+      { symbol: 'U₁, U₂', meaning: { fr: 'Tensions individuelles (U₁ + U₂ = E)', ar: 'هبوط الجهد على كل مقاومة', en: 'Individual resistor drops' }, unit: 'V' },
+    ],
+    examples: [
+      {
+        id: 'series-res-combine',
+        pageRef: 'Ex. 1.1',
+        title: { fr: 'Fabriquer 3 kΩ avec 1 kΩ + 2 kΩ', ar: 'تركيب 3kΩ من 1kΩ + 2kΩ', en: 'Building 3 kΩ from 1 kΩ + 2 kΩ' },
+        summary: {
+          fr: 'Deux résistances bout à bout forment un bloc équivalent de 3,0 kΩ qui limite la pile 9 V à exactement 3,00 mA.',
+          ar: 'مقاومتان متتاليتان تشكّلان مقاومة مكافئة 3.0kΩ تحصر تيار بطارية 9V عند 3.00mA بالضبط.',
+          en: 'Two end-to-end resistors act as one 3.0 kΩ block, limiting a 9 V battery cleanly to 3.00 mA.',
+        },
+        howItWorks: {
+          fr: 'R₁ (1 kΩ) et R₂ (2 kΩ) sont soudées à la suite l’une de l’autre entre +9 V et la masse. Vue depuis la pile E₁, la chaîne oppose une résistance totale R_eq = R₁ + R₂ = 3 000 Ω : la pile délivre donc le même courant I = 9 V / 3 000 Ω = 3,00 mA que si une seule résistance de 3 kΩ était branchée. Ce courant crée ensuite U₁ = 3,00 V sur R₁ et U₂ = 6,00 V sur R₂ (deux fois plus grande), dont la somme vaut bien 9 V.',
+          ar: 'ترتبط R₁ (1kΩ) و R₂ (2kΩ) الواحدة بعد الأخرى بين +9V والأرضي. ترى البطارية مقاومة كلية R_eq = 1000 + 2000 = 3000Ω، فتدفع تياراً موحداً I = 9V / 3000Ω = 3.00mA، تماماً كما لو كانت هناك مقاومة واحدة 3kΩ. ينتج عن هذا التيار هبوط 3.00V على R₁ وضعفه 6.00V على R₂ (لأنها الضعف).',
+          en: 'R₁ (1 kΩ) and R₂ (2 kΩ) sit end-to-end between +9 V and GND. To battery E₁, the pair behaves identically to a single R_eq = 1000 + 2000 = 3000 Ω resistor, drawing I = 9 V / 3000 Ω = 3.00 mA. That shared current develops U₁ = 3.00 V across R₁ and twice as much (U₂ = 6.00 V) across 2× larger R₂.',
+        },
+        components: ['9V', 'R₁ 1kΩ', 'R₂ 2kΩ', 'R_eq 3kΩ'],
+      },
+      {
+        id: 'series-res-equal-double',
+        pageRef: 'Ex. 1.2',
+        title: { fr: 'Doubler R et partager la chaleur (2,2 kΩ + 2,2 kΩ)', ar: 'مضاعفة المقاومة وتقاسم الحرارة (2.2kΩ + 2.2kΩ)', en: 'Doubling R & Splitting Heat (2.2 kΩ + 2.2 kΩ)' },
+        summary: {
+          fr: 'Deux résistances égales en série donnent R_eq = 2·R (4,4 kΩ), divisent la tension par 2 et doublent la capacité thermique.',
+          ar: 'مقاومتان متساويتان على التوالي تعطيان 2×R (4.4kΩ) وتقسّمان الجهد والحرارة بالتساوي.',
+          en: 'Two equal resistors in series yield R_eq = 2·R (4.4 kΩ), split voltage 50/50, and halve heat per body.',
+        },
+        howItWorks: {
+          fr: 'Lorsque R₁ = R₂ = 2,2 kΩ sous 12 V, R_eq vaut exactement le double : 4,4 kΩ. Le courant tombe à I = 12 V / 4,4 kΩ ≈ 2,73 mA. Comme les deux obstacles sont identiques, chacun prend exactement la moitié de la tension (U₁ = U₂ = 6,00 V) et ne dissipe que la moitié de la puissance totale P_tot / 2 : une astuce très utilisée quand une seule résistance chaufferait trop ou risque de dépasser sa tension limite.',
+          ar: 'عند تساوي R₁ = R₂ = 2.2kΩ تحت 12V تتضاعف المقاومة المكافئة إلى 4.4kΩ وينخفض التيار إلى 2.73mA. ولأن المقاومتين متطابقتان، تأخذ كل واحدة نصف الجهد تماماً (6.00V) ونصف القدرة الحرارية فقط، وهي حيلة عملية لحماية المقاومات من السخونة الزائدة.',
+          en: 'With equal legs R₁ = R₂ = 2.2 kΩ across 12 V, equivalent resistance doubles to 4.4 kΩ and current drops to 2.73 mA. Each identical resistor drops exactly half the supply (6.00 V) and carries half the wattage—useful whenever one resistor alone would run too hot.',
+        },
+        components: ['12V', '2.2kΩ', '2.2kΩ', 'R_eq 4.4kΩ'],
+      },
+      {
+        id: 'series-res-3chain',
+        pageRef: 'Ex. 1.3',
+        title: { fr: 'Chaîne à 3 résistances (ajustement précis)', ar: 'سلسلة من 3 مقاومات (توليف دقيق)', en: '3-Resistor Series Trim Chain' },
+        summary: {
+          fr: 'Additionnez R₁ (1 kΩ) + R₂ (2,2 kΩ) + R₃ (1,5 kΩ) = 4,7 kΩ et observez comment R₃ ajuste finement le courant total.',
+          ar: 'اجمع 1kΩ + 2.2kΩ + 1.5kΩ لتكوين 4.7kΩ، ولاحظ كيف تتحكم R₃ بدقة في التيار الكلي.',
+          en: 'Sum 1 kΩ + 2.2 kΩ + 1.5 kΩ to obtain 4.7 kΩ and tune R₃ to trim loop current smoothly.',
+        },
+        howItWorks: {
+          fr: 'Les trois résistances forment une seule chaîne continue de R_eq = R₁ + R₂ + R₃ = 4,7 kΩ sous 12 V (soit I ≈ 2,55 mA). Faites glisser R₃ vers le haut : R_eq augmente linéairement et le courant ralentit dans toute la boucle simultanément — preuve qu’aucune charge ne s’accumule nulle part. Chaque résistance génère son palier de chute U_k proportionnel à sa valeur.',
+          ar: 'تشكّل المقاومات الثلاث سلسلة متصلة مجموعها R_eq = 1 + 2.2 + 1.5 = 4.7kΩ تحت 12V فينتج تيار 2.55mA. عند زيادة R₃ يرتفع R_eq خطياً فينخفض التيار في السلسلة كلها في وقت واحد، مع هبوط جهد متناسب على كل مقاومة.',
+          en: 'Three resistors form a single continuous chain totaling R_eq = 1 + 2.2 + 1.5 = 4.7 kΩ across 12 V (I ≈ 2.55 mA). Sliding R₃ up increases R_eq linearly and slows current uniformly everywhere in the loop, while each resistor drops U_k proportional to its ohms.',
+        },
+        components: ['12V', '1kΩ', '2.2kΩ', '1.5kΩ'],
+      },
+    ],
+    prediction: {
+      question: {
+        fr: 'Vous avez une résistance R₁ = 1 kΩ sous 10 V (I = 10 mA). Vous ajoutez R₂ = 4 kΩ EN SÉRIE avec R₁. Que devient la résistance équivalente R_eq et le courant ?',
+        ar: 'لديك مقاومة R₁ = 1kΩ على 10V (تيار 10mA). أضفت مقاومة R₂ = 4kΩ على التوالي معها. كم تصبح R_eq والتيار الجديد؟',
+        en: 'You start with R₁ = 1 kΩ across 10 V (10 mA). You add R₂ = 4 kΩ IN SERIES with R₁. What become R_eq and loop current?',
+      },
+      options: [
+        { fr: 'R_eq = 5 kΩ et le courant chute à 2,0 mA', ar: 'R_eq = 5kΩ وينخفض التيار إلى 2.0mA', en: 'R_eq = 5 kΩ and current drops to 2.0 mA' },
+        { fr: 'R_eq = 800 Ω et le courant grimpe à 12,5 mA', ar: 'R_eq = 800Ω ويرتفع التيار إلى 12.5mA', en: 'R_eq = 800 Ω and current rises to 12.5 mA' },
+        { fr: 'R_eq = 4 kΩ car seule la plus grande compte', ar: 'R_eq = 4kΩ لأن الكبيرة فقط تؤثر', en: 'R_eq = 4 kΩ because only the largest counts' },
+      ],
+      correctIndex: 0,
+      explanation: {
+        fr: 'En série, les résistances s’additionnent : R_eq = 1 kΩ + 4 kΩ = 5 kΩ (> 4 kΩ). Donc I = 10 V / 5 kΩ = 2,0 mA, soit 5 fois moins qu’avant !',
+        ar: 'في التوالي تُجمع المقاومات: R_eq = 1kΩ + 4kΩ = 5kΩ، فيصبح التيار I = 10V / 5kΩ = 2.0mA (خُمس القيمة السابقة).',
+        en: 'Series obstacles add directly: R_eq = 1 kΩ + 4 kΩ = 5 kΩ, so I = 10 V / 5 kΩ = 2.0 mA—five times smaller.',
+      },
+    },
+    teacherNote: {
+      fr: 'Avant d’introduire la loi des mailles, faites tester aux élèves l’effet d’ajouter R₂ puis R₃ en série : ils comprennent immédiatement que « série = obstacle plus long = moins de courant ».',
+      ar: 'قبل قانون الحلقات، اطلب من الطلاب ملاحظة انخفاض التيار وارتفاع R_eq كلما أضفنا مقاومة جديدة على التوالي.',
+      en: 'Have students slide R₂ and R₃ up before teaching formal KVL—this cements the intuition that “series = longer obstacle = larger R_eq & smaller current”.',
+    },
+  },
+  {
+    id: 2,
+    slug: 'parallel-resistors',
+    pageRef: 'Ch. 2 · Parallèle',
+    title: {
+      fr: 'Résistances en Parallèle : Multiplier les Chemins',
+      ar: 'المقاومات على التوازي: فتح مسارات إضافية',
+      en: 'Resistors in Parallel: Opening Extra Paths',
+    },
+    subtitle: {
+      fr: 'Pourquoi brancher une résistance en plus sur la même tension DIMINUE la résistance totale (R_eq < min R_i) et augmente le débit global.',
+      ar: 'لماذا يؤدي وصل مقاومة إضافية على التوازي إلى إنقاص المقاومة الكلية (R_eq < أصغر مقاومة) وزيادة التيار المسحوب من البطارية؟',
+      en: 'Why adding another resistor side-by-side REDUCES total resistance (R_eq < smallest R_i) and increases total current flow.',
+    },
+    analogyTitle: {
+      fr: 'Ouvrir de nouvelles voies au péage d’autoroute',
+      ar: 'فتح بوابات عبور إضافية على الطريق السريع',
+      en: 'Opening Extra Highway Toll Lanes',
+    },
+    analogyText: {
+      fr: 'Imaginez un péage bloqué avec une seule file étroite R₁. Si vous ouvrez à côté une deuxième file R₂ (même un peu étroite), les voitures ont désormais DEUX passages simultanés entre l’entrée (+E) et la sortie (0 V). Le bouchon diminue donc toujours : R_eq est forcément inférieure à la file la plus rapide !',
+      ar: 'تخيّل محطة رسوم بمسرب واحد ضيق R₁. إذا فتحت بجانبه مسرباً ثانياً R₂ (ولو كان أضيق)، يصبح أمام السيارات مساران معاً من المدخل إلى المخرج؛ فيتحسن التدفق دائماً وتكون المقاومة المكافئة أصغر حتى من أسهل مسرب وحده!',
+      en: 'Picture traffic squeezing through one toll booth R₁. Opening a second parallel lane R₂—even a narrower one—gives cars TWO simultaneous paths between +E and GND. Total congestion ALWAYS drops, making R_eq strictly smaller than the easiest single lane!',
+    },
+    theory: [
+      {
+        fr: 'Reconnaître un montage PARALLÈLE : toutes les résistances ont leurs deux extrémités reliées aux MÊMES deux points (le bus +E en haut et GND 0 V en bas). Elles reçoivent donc obligatoirement la MÊME tension U₁ = U₂ = E.',
+        ar: 'تعرّف التوصيل على التوازي: تشترك جميع المقاومات في نفس نقطتي البداية (+E) والنهاية (GND)، لذلك يُطبَّق عليها جميعاً نفس الجهد U₁ = U₂ = E.',
+        en: 'Spotting PARALLEL: every branch connects between the exact same two nodes (+E and GND), so every resistor shares the EXACT SAME voltage U₁ = U₂ = E.',
+      },
+      {
+        fr: 'Pourquoi R_eq DIMINUE : chaque branche ajoute sa conductance G = 1/R (facilité de passage). Ainsi 1/R_eq = 1/R₁ + 1/R₂ (+ 1/R₃). Règle d’or anti-erreur : R_eq est TOUJOURS strictement plus petite que la plus petite résistance du groupe !',
+        ar: 'لماذا تنخفض R_eq؟ لأن كل فرع يضيف سهولة مرور (موصلية 1/R): 1/R_eq = 1/R₁ + 1/R₂ (+ 1/R₃). القاعدة الذهبية: R_eq أصغر دائماً من أصغر مقاومة في المجموعة!',
+        en: 'Why R_eq DROPS: each parallel branch adds conductance (1/R), giving 1/R_eq = 1/R₁ + 1/R₂ (+ 1/R₃). Golden sanity check: R_eq is ALWAYS smaller than the smallest branch resistor!',
+      },
+      {
+        fr: 'Deux raccourcis magiques à connaître par cœur : pour 2 résistances, « Produit / Somme » R_eq = (R₁·R₂)/(R₁+R₂). Pour n résistances identiques R, divisez simplement : R_eq = R / n (ex. 1 kΩ // 1 kΩ = 500 Ω).',
+        ar: 'اختصاران ذهبيان: لمقاومتين نستخدم «الضرب على الجمع» (R₁·R₂)/(R₁+R₂)، ولـ n مقاومة متطابقة نقسم ببساطة R_eq = R / n (مثلاً 1kΩ // 1kΩ = 500Ω).',
+        en: 'Two must-know shortcuts: for two resistors use Product-over-Sum R_eq = (R₁·R₂)/(R₁+R₂); for n equal resistors R, simply divide R_eq = R / n (e.g. 1 kΩ // 1 kΩ = 500 Ω).',
+      },
+      {
+        fr: 'Le plus petit chemin prend le gros du courant : comme I_k = E / R_k, la plus petite résistance laisse passer le courant le plus fort et chauffe le plus (à l’inverse du montage série !).',
+        ar: 'المقاومة الأصغر تسحب التيار الأكبر (I_k = E / R_k) وتبدّد حرارة أكثر، بعكس التوصيل على التوالي تماماً!',
+        en: 'Smallest resistor draws the most current: since I_k = E / R_k, the lowest-ohm branch carries the biggest current and dissipates the most heat (opposite of series!).',
+      },
+    ],
+    formula: '1/R_eq = 1/R₁ + 1/R₂ (+ 1/R₃)   ·   R₁//R₂ = (R₁·R₂)/(R₁+R₂)   ·   R//R = R/2',
+    formulaVars: [
+      { symbol: 'R_eq', meaning: { fr: 'Résistance équivalente (< min R_i)', ar: 'المقاومة المكافئة (أصغر من أصغر فرع)', en: 'Equivalent parallel resistance (< min R_i)' }, unit: 'Ω' },
+      { symbol: 'U_branche', meaning: { fr: 'Tension commune à chaque branche (= E)', ar: 'الجهد المتساوي على كل الفروع (= E)', en: 'Shared voltage across every branch (= E)' }, unit: 'V' },
+      { symbol: 'I_tot', meaning: { fr: 'Courant total E / R_eq = ∑ I_k', ar: 'التيار الكلي E / R_eq = مجموع تيارات الفروع', en: 'Total current E / R_eq = ∑ I_k' }, unit: 'mA' },
+    ],
+    examples: [
+      {
+        id: 'parallel-res-equal',
+        pageRef: 'Ex. 2.1',
+        title: { fr: 'Deux résistances égales (1 kΩ // 1 kΩ = 500 Ω)', ar: 'مقاومتان متساويتان على التوازي (1kΩ // 1kΩ = 500Ω)', en: 'Two Equal Resistors (1 kΩ // 1 kΩ = 500 Ω)' },
+        summary: {
+          fr: 'Deux chemins identiques de 1 kΩ divisent la résistance par deux (R_eq = 500 Ω) et doublent le courant total à 20 mA.',
+          ar: 'مساران متطابقان (1kΩ و 1kΩ) ينصّفان المقاومة الكلية إلى 500Ω ويضاعفان التيار الكلي إلى 20mA.',
+          en: 'Two identical 1 kΩ paths halve total resistance to R_eq = 500 Ω and double total current to 20 mA.',
+        },
+        howItWorks: {
+          fr: 'R₁ (1 kΩ) et R₂ (1 kΩ) sont branchées toutes les deux directement entre +10 V et 0 V. Chaque résistance reçoit 10 V et laisse donc passer 10 V / 1 kΩ = 10,0 mA. La pile doit alimenter les deux chemins ensemble, soit 20,0 mA au total. Pour la pile, le circuit équivaut exactement à une seule résistance R_eq = 10 V / 20 mA = 500 Ω = R / 2 !',
+          ar: 'تُربط R₁ و R₂ (كلتاهما 1kΩ) مباشرة بين +10V والأرضي، فتسحب كل واحدة 10V / 1kΩ = 10.0mA. تجمع البطارية المسارين فتدفع 20.0mA إجمالاً، وهذا يكافئ مقاومة واحدة R_eq = 10V / 20mA = 500Ω = R / 2.',
+          en: 'R₁ (1 kΩ) and R₂ (1 kΩ) both span from +10 V to 0 V. Each branch independently draws 10 V / 1 kΩ = 10.0 mA, so the battery supplies 20.0 mA total—identical to seeing a single R_eq = 10 V / 20 mA = 500 Ω = R / 2 resistor.',
+        },
+        components: ['10V', 'R₁ 1kΩ', 'R₂ 1kΩ', 'R_eq 500Ω'],
+      },
+      {
+        id: 'parallel-res-unequal',
+        pageRef: 'Ex. 2.2',
+        title: { fr: 'Produit sur Somme (1 kΩ // 4 kΩ = 800 Ω)', ar: 'الضرب على الجمع (1kΩ // 4kΩ = 800Ω)', en: 'Product-over-Sum (1 kΩ // 4 kΩ = 800 Ω)' },
+        summary: {
+          fr: 'Vérifiez que 1 kΩ // 4 kΩ donne 800 Ω (< 1 kΩ) et que le chemin le plus faible (1 kΩ) absorbe 4× plus de courant.',
+          ar: 'تحقق أن 1kΩ // 4kΩ تساوي 800Ω (أصغر من 1kΩ) وأن الفرع الأصغر يسحب 4 أضعاف التيار.',
+          en: 'Verify 1 kΩ // 4 kΩ = 800 Ω (< 1 kΩ) and watch the lower 1 kΩ path draw 4× more current.',
+        },
+        howItWorks: {
+          fr: 'Avec R₁ = 1 kΩ et R₂ = 4 kΩ sous 10 V, la formule Produit/Somme donne R_eq = (1000 × 4000) / (1000 + 4000) = 800 Ω — toujours plus petite que la plus petite branche (1 kΩ). Côté courants, R₁ tire I₁ = 10 mA tandis que R₂ (4× plus résistive) ne laisse passer que I₂ = 2,5 mA, soit I_tot = 12,5 mA = 10 V / 800 Ω.',
+          ar: 'مع R₁ = 1kΩ و R₂ = 4kΩ تحت 10V، تعطي قاعدة الضرب على الجمع R_eq = (1000×4000)/(1000+4000) = 800Ω، وهي أصغر من 1kΩ. يسحب المسار الأسهل R₁ تياراً قدره 10mA بينما يسحب R₂ تياراً أقل 4 مرات (2.5mA)، بمجموع 12.5mA = 10V / 800Ω.',
+          en: 'With R₁ = 1 kΩ and R₂ = 4 kΩ across 10 V, Product-over-Sum gives R_eq = (1000×4000)/(1000+4000) = 800 Ω—strictly below 1 kΩ. Branch currents reflect ease of flow: R₁ carries 10.0 mA while 4× larger R₂ carries 2.5 mA, totaling 12.5 mA = 10 V / 800 Ω.',
+        },
+        components: ['10V', '1kΩ', '4kΩ', 'R_eq 800Ω'],
+      },
+      {
+        id: 'parallel-res-3branch',
+        pageRef: 'Ex. 2.3',
+        title: { fr: 'Réduction à 3 branches (1 kΩ // 2 kΩ // 2 kΩ = 500 Ω)', ar: 'اختزال 3 مقاومات على التوازي (1kΩ // 2kΩ // 2kΩ = 500Ω)', en: '3-Branch Reduction (1 kΩ // 2 kΩ // 2 kΩ = 500 Ω)' },
+        summary: {
+          fr: 'Regroupez d’abord 2 kΩ // 2 kΩ = 1 kΩ, puis 1 kΩ // 1 kΩ = 500 Ω : la méthode mentale des électroniciens !',
+          ar: 'اختزل أولاً 2kΩ // 2kΩ = 1kΩ ثم 1kΩ // 1kΩ = 500Ω: طريقة ذهنية سريعة بدون آلة حاسبة!',
+          en: 'Reduce 2 kΩ // 2 kΩ = 1 kΩ first, then 1 kΩ // 1 kΩ = 500 Ω—fast mental engineering math!',
+        },
+        howItWorks: {
+          fr: 'Pour calculer rapidement 3 branches en parallèle (1 kΩ // 2 kΩ // 2 kΩ) sous 12 V, on les associe par paires : d’abord R₂ // R₃ = 2 kΩ // 2 kΩ = 1 kΩ. Le circuit se ramène alors à R₁ (1 kΩ) en parallèle avec 1 kΩ, ce qui donne immédiatement R_eq = 500 Ω ! Le courant total tiré à la source vaut I_tot = 12 V / 500 Ω = 24,0 mA (12 mA + 6 mA + 6 mA).',
+          ar: 'لحساب 3 فروع متوازية (1kΩ // 2kΩ // 2kΩ) ذهنياً، ندمج المتطابقتين أولاً: 2kΩ // 2kΩ = 1kΩ، ثم ندمج الناتج مع R₁ (1kΩ // 1kΩ = 500Ω). وهكذا يسحب الدار تحت 12V تياراً كلياً 24.0mA (12 + 6 + 6 mA).',
+          en: 'Solve three parallel branches (1 kΩ // 2 kΩ // 2 kΩ) mentally in pairs: R₂ // R₃ = 2 kΩ // 2 kΩ = 1 kΩ, then combine with R₁ (1 kΩ // 1 kΩ) to get R_eq = 500 Ω immediately! At 12 V, total current is 12 / 500 = 24.0 mA (12 + 6 + 6 mA).',
+        },
+        components: ['12V', '1kΩ', '2kΩ', '2kΩ'],
+      },
+    ],
+    prediction: {
+      question: {
+        fr: 'Vous avez déjà R₁ = 100 Ω sur une batterie. Vous branchez R₂ = 10 kΩ (très grande !) EN PARALLÈLE avec R₁. Que devient R_eq ?',
+        ar: 'لديك مقاومة R₁ = 100Ω، ثم ربطت معها على التوازي مقاومة كبيرة جداً R₂ = 10kΩ. كيف تتغير المقاومة المكافئة R_eq؟',
+        en: 'You already have R₁ = 100 Ω across a battery, and you connect a huge R₂ = 10 kΩ IN PARALLEL. What happens to R_eq?',
+      },
+      options: [
+        { fr: 'Elle descend légèrement sous 100 Ω (≈ 99 Ω)', ar: 'تنخفض قليلاً تحت 100Ω (نحو 99Ω)', en: 'It drops slightly below 100 Ω (≈ 99 Ω)' },
+        { fr: 'Elle grimpe à 10 100 Ω', ar: 'ترتفع إلى 10,100Ω', en: 'It jumps to 10,100 Ω' },
+        { fr: 'Elle vaut la moyenne (~5 050 Ω)', ar: 'تساوي المتوسط (~5,050Ω)', en: 'It equals the average (~5,050 Ω)' },
+      ],
+      correctIndex: 0,
+      explanation: {
+        fr: 'En parallèle, ajouter un nouveau chemin (même étroit comme 10 kΩ) ne peut QUE diminuer la résistance totale : (100 × 10000) / 10100 ≈ 99,0 Ω < 100 Ω !',
+        ar: 'في التوازي، فتح أي مسار إضافي (مهما كان صغيراً) يُنقص المقاومة الكلية: (100 × 10000) / 10100 ≈ 99.0Ω < 100Ω.',
+        en: 'Adding any parallel path—even a narrow 10 kΩ lane—always lowers R_eq: (100 × 10000)/10100 ≈ 99.0 Ω < 100 Ω!',
+      },
+    },
+    teacherNote: {
+      fr: 'Insistez sur le réflexe de vérification « R_eq < min(R_i) » : 90 % des erreurs d’élèves en parallèle disparaissent dès qu’ils vérifient que leur résultat est bien plus petit que la plus petite résistance.',
+      ar: 'ركز على قاعدة التحقق «R_eq أصغر دائماً من أصغر مقاومة»، فهي تحمي الطالب فوراً من أخطاء الحساب الشائعة في التوازي.',
+      en: 'Drill the “R_eq < smallest branch” sanity check—most parallel calculation mistakes vanish the moment students test their answer against the smallest resistor.',
+    },
+  },
+  {
+    id: 3,
     slug: 'kvl-closed-loop',
-    pageRef: 'Ch. 1 · KVL',
+    pageRef: 'Ch. 3 · KVL',
     title: {
       fr: 'La Loi des Mailles (KVL) : Bilan d’Altitude',
       ar: 'قانون كيرشوف للحلقات (KVL): ميزان الارتفاع',
@@ -51,7 +303,7 @@ export const KIRCHHOFF_CHAPTERS: ChapterDef[] = [
     examples: [
       {
         id: 'kvl-2r-loop',
-        pageRef: 'Ex. 1.1',
+        pageRef: 'Ex. 3.1',
         title: { fr: 'Maille simple à 2 résistances', ar: 'حلقة بسيطة بمقاومتين', en: 'Basic 2-Resistor Loop' },
         summary: {
           fr: 'Pile 9 V avec R₁ = 1 kΩ et R₂ = 2 kΩ : observez V_A = 6,00 V et ∑U = 0,00 V.',
@@ -67,7 +319,7 @@ export const KIRCHHOFF_CHAPTERS: ChapterDef[] = [
       },
       {
         id: 'kvl-3r-loop',
-        pageRef: 'Ex. 1.2',
+        pageRef: 'Ex. 3.2',
         title: { fr: 'Chaîne série à 3 potentiels', ar: 'سلسلة من 3 مقاومات', en: '3-Resistor Voltage Ladder' },
         summary: {
           fr: 'Trois chutes U₁ + U₂ + U₃ qui reconduisent progressivement V+ jusqu’à 0 V.',
@@ -107,9 +359,9 @@ export const KIRCHHOFF_CHAPTERS: ChapterDef[] = [
     },
   },
   {
-    id: 2,
+    id: 4,
     slug: 'loaded-voltage-divider',
-    pageRef: 'Ch. 2 · Diviseur',
+    pageRef: 'Ch. 4 · Diviseur',
     title: {
       fr: 'Pont Diviseur à Vide vs En Charge (2 Mailles)',
       ar: 'مقسّم الجهد: بين الفراغ والحمل (حلقتان)',
@@ -156,7 +408,7 @@ export const KIRCHHOFF_CHAPTERS: ChapterDef[] = [
     examples: [
       {
         id: 'divider-loaded',
-        pageRef: 'Ex. 2.1',
+        pageRef: 'Ex. 4.1',
         title: { fr: 'Diviseur 10 kΩ chargé par 1 kΩ', ar: 'مقسّم 10kΩ محمّل بـ 1kΩ', en: '10 kΩ Divider Loaded by 1 kΩ' },
         summary: {
           fr: 'Passez de « À vide » (5,00 V) à « En charge » et observez l’effondrement brutal du potentiel.',
@@ -172,7 +424,7 @@ export const KIRCHHOFF_CHAPTERS: ChapterDef[] = [
       },
       {
         id: 'divider-stiff',
-        pageRef: 'Ex. 2.2',
+        pageRef: 'Ex. 4.2',
         title: { fr: 'Pont rigide (règle du 1/10)', ar: 'مقسّم صلب (قاعدة 10×)', en: 'Stiff Divider (10× Rule)' },
         summary: {
           fr: 'Avec R₁ = R₂ = 220 Ω et R_L = 2,2 kΩ, le pont ne fléchit presque plus.',
@@ -212,9 +464,9 @@ export const KIRCHHOFF_CHAPTERS: ChapterDef[] = [
     },
   },
   {
-    id: 3,
+    id: 5,
     slug: 'dual-sources-kvl',
-    pageRef: 'Ch. 3 · Signes',
+    pageRef: 'Ch. 5 · Signes',
     title: {
       fr: 'Sens des Flèches & Deux Sources en Maille',
       ar: 'إشارات الجهد ومصدران في حلقة واحدة',
@@ -261,7 +513,7 @@ export const KIRCHHOFF_CHAPTERS: ChapterDef[] = [
     examples: [
       {
         id: 'dual-opposing',
-        pageRef: 'Ex. 3.1',
+        pageRef: 'Ex. 5.1',
         title: { fr: 'Batterie en charge (opposition)', ar: 'شحن بطارية (مصدران متعاكسان)', en: 'Battery Charging (Opposing)' },
         summary: {
           fr: 'E₁ = 12 V oppose E₂ : montez E₂ au-dessus de E₁ pour voir le courant s’inverser en direct.',
@@ -277,7 +529,7 @@ export const KIRCHHOFF_CHAPTERS: ChapterDef[] = [
       },
       {
         id: 'dual-aiding',
-        pageRef: 'Ex. 3.2',
+        pageRef: 'Ex. 5.2',
         title: { fr: 'Piles en série additive (+)', ar: 'بطاريتان متعاضدتان على التوالي', en: 'Aiding Cells in Series' },
         summary: {
           fr: 'Les deux tensions s’additionnent (E₁ + E₂) dans le même sens autour de la maille.',
@@ -317,9 +569,9 @@ export const KIRCHHOFF_CHAPTERS: ChapterDef[] = [
     },
   },
   {
-    id: 4,
+    id: 6,
     slug: 'kcl-node-junction',
-    pageRef: 'Ch. 4 · KCL',
+    pageRef: 'Ch. 6 · KCL',
     title: {
       fr: 'La Loi des Nœuds (KCL) : Conservation du Courant',
       ar: 'قانون كيرشوف للعقد (KCL): حفظ التيار',
@@ -365,7 +617,7 @@ export const KIRCHHOFF_CHAPTERS: ChapterDef[] = [
     examples: [
       {
         id: 'kcl-2-branches',
-        pageRef: 'Ex. 4.1',
+        pageRef: 'Ex. 6.1',
         title: { fr: 'Nœud à 2 branches (1 kΩ // 2 kΩ)', ar: 'عقدة بفرعين على التوازي', en: '2-Branch KCL Node' },
         summary: {
           fr: 'I₁ = 9 mA et I₂ = 4,5 mA fusionnent au retour pour redonner exactement 13,5 mA.',
@@ -381,7 +633,7 @@ export const KIRCHHOFF_CHAPTERS: ChapterDef[] = [
       },
       {
         id: 'kcl-3-branches',
-        pageRef: 'Ex. 4.2',
+        pageRef: 'Ex. 6.2',
         title: { fr: 'Bus d’alimentation à 3 branches', ar: 'ناقل تغذية بـ 3 فروع متوازية', en: '3-Branch Power Bus' },
         summary: {
           fr: 'Trois charges indépendantes sous 9 V : observez ∑ I = I₁ + I₂ + I₃.',
@@ -421,9 +673,9 @@ export const KIRCHHOFF_CHAPTERS: ChapterDef[] = [
     },
   },
   {
-    id: 5,
+    id: 7,
     slug: 'leds-kvl-parallel-trap',
-    pageRef: 'Ch. 5 · LEDs',
+    pageRef: 'Ch. 7 · LEDs',
     title: {
       fr: 'Mailles Non-Linéaires : LEDs & Piège du Parallèle',
       ar: 'الحلقات غير الخطية: LED وفخ التوازي',
@@ -470,7 +722,7 @@ export const KIRCHHOFF_CHAPTERS: ChapterDef[] = [
     examples: [
       {
         id: 'led-parallel-trap',
-        pageRef: 'Ex. 5.1',
+        pageRef: 'Ex. 7.1',
         title: { fr: 'Piège Rouge (1,9 V) // Bleue (3,1 V)', ar: 'فخ الأحمر (1.9V) // الأزرق (3.1V)', en: 'Red (1.9 V) // Blue (3.1 V) Trap' },
         summary: {
           fr: 'Une seule résistance pour deux LEDs : la rouge brille à plein régime, la bleue reste noire.',
@@ -486,7 +738,7 @@ export const KIRCHHOFF_CHAPTERS: ChapterDef[] = [
       },
       {
         id: 'led-kvl-series',
-        pageRef: 'Ex. 5.2',
+        pageRef: 'Ex. 7.2',
         title: { fr: 'Dimensionnement KVL série', ar: 'حساب مقاومة LED على التوالي', en: 'Series KVL Resistor Sizing' },
         summary: {
           fr: 'Calculez U_R = E − V_F et réglez R₁ pour viser 10 à 15 mA sans surchauffer la LED.',
@@ -526,9 +778,9 @@ export const KIRCHHOFF_CHAPTERS: ChapterDef[] = [
     },
   },
   {
-    id: 6,
+    id: 8,
     slug: 'two-mesh-millman-bridge',
-    pageRef: 'Ch. 6 · 2 Mailles',
+    pageRef: 'Ch. 8 · 2 Mailles',
     title: {
       fr: 'Réseaux à 2 Mailles, Théorème de Millman & Pont',
       ar: 'الشبكات ذات الحلقتين، مبرهنة ميلمان والجسر',
@@ -575,7 +827,7 @@ export const KIRCHHOFF_CHAPTERS: ChapterDef[] = [
     examples: [
       {
         id: 'two-mesh-millman',
-        pageRef: 'Ex. 6.1',
+        pageRef: 'Ex. 8.1',
         title: { fr: 'Réseau 2 mailles (E₁, E₂, R₃)', ar: 'شبكة حلقتين بمصدرين و R₃', en: '2-Mesh Dual-Source Network' },
         summary: {
           fr: 'Modifiez E₁, E₂ et R₃ : voyez V_A et les 3 courants obéir simultanément à KVL et KCL.',
@@ -591,7 +843,7 @@ export const KIRCHHOFF_CHAPTERS: ChapterDef[] = [
       },
       {
         id: 'wheatstone-bridge',
-        pageRef: 'Ex. 6.2',
+        pageRef: 'Ex. 8.2',
         title: { fr: 'Pont de Wheatstone (capteur R_L)', ar: 'جسر ويتستون للقياس الدقيق', en: 'Wheatstone Sensor Bridge' },
         summary: {
           fr: 'Ajustez R_L pour annuler ΔV_AB = V_A − V_B à 0,00 V exactement.',
@@ -631,9 +883,9 @@ export const KIRCHHOFF_CHAPTERS: ChapterDef[] = [
     },
   },
   {
-    id: 7,
+    id: 9,
     slug: 'internal-resistance-sag',
-    pageRef: 'Ch. 7 · Pile r_i',
+    pageRef: 'Ch. 9 · Pile r_i',
     title: {
       fr: 'Résistance Interne r_i & Effondrement de Batterie',
       ar: 'المقاومة الداخلية r_i وهبوط جهد البطارية',
@@ -680,7 +932,7 @@ export const KIRCHHOFF_CHAPTERS: ChapterDef[] = [
     examples: [
       {
         id: 'ri-battery-sag',
-        pageRef: 'Ex. 7.1',
+        pageRef: 'Ex. 9.1',
         title: { fr: 'Pile neuve vs pile usée en charge', ar: 'بطارية جديدة مقابل مستهلكة تحت الحمل', en: 'Fresh vs Worn Cell Under Load' },
         summary: {
           fr: 'Montez r_i de 0,5 Ω à 15 Ω et observez V_bornes s’effondrer dès que R_L tire du courant.',
@@ -720,9 +972,9 @@ export const KIRCHHOFF_CHAPTERS: ChapterDef[] = [
     },
   },
   {
-    id: 8,
+    id: 10,
     slug: 'fault-diagnosis-kvl-kcl',
-    pageRef: 'Ch. 8 · Diagnostic',
+    pageRef: 'Ch. 10 · Diagnostic',
     title: {
       fr: 'Dépannage au Multimètre par KVL & KCL',
       ar: 'كشف الأعطال بالأفوميتر عبر كيرشوف',
@@ -768,7 +1020,7 @@ export const KIRCHHOFF_CHAPTERS: ChapterDef[] = [
     examples: [
       {
         id: 'fault-series-lab',
-        pageRef: 'Ex. 8.1',
+        pageRef: 'Ex. 10.1',
         title: { fr: 'Injecteur de pannes Série (Ouvert / CC)', ar: 'حاقن أعطال التوالي (قطع / قصر)', en: 'Series Fault Injector (Open / Short)' },
         summary: {
           fr: 'Injectez une rupture ou un court-circuit sur R₂ et lisez les signatures au voltmètre.',
@@ -784,7 +1036,7 @@ export const KIRCHHOFF_CHAPTERS: ChapterDef[] = [
       },
       {
         id: 'fault-parallel-lab',
-        pageRef: 'Ex. 8.2',
+        pageRef: 'Ex. 10.2',
         title: { fr: 'Injecteur de pannes Parallèle', ar: 'حاقن أعطال التوازي', en: 'Parallel Fault Injector' },
         summary: {
           fr: 'Comparez la survie du circuit sous panne ouverte vs l’effondrement total sous court-circuit.',
@@ -824,9 +1076,9 @@ export const KIRCHHOFF_CHAPTERS: ChapterDef[] = [
     },
   },
   {
-    id: 9,
+    id: 11,
     slug: 'thevenin-theorem',
-    pageRef: 'Ch. 9 · Thévenin',
+    pageRef: 'Ch. 11 · Thévenin',
     title: {
       fr: 'Théorème de Thévenin (E_th, R_th)',
       ar: 'مبرهنة ثيفنان (E_th, R_th)',
@@ -873,7 +1125,7 @@ export const KIRCHHOFF_CHAPTERS: ChapterDef[] = [
     examples: [
       {
         id: 'thevenin-divider',
-        pageRef: 'Ex. 9.1',
+        pageRef: 'Ex. 11.1',
         title: { fr: 'Réduction du pont diviseur (E₁, R₁, R₂)', ar: 'اختزال مقسّم الجهد إلى ثيفنان', en: 'Voltage Divider Thévenin Reduction' },
         summary: {
           fr: 'Comparez le pont diviseur complet et son modèle (E_th, R_th) : observez que V_L et I_L restent strictement identiques.',
@@ -889,7 +1141,7 @@ export const KIRCHHOFF_CHAPTERS: ChapterDef[] = [
       },
       {
         id: 'thevenin-dual-mesh',
-        pageRef: 'Ex. 9.2',
+        pageRef: 'Ex. 11.2',
         title: { fr: 'Thévenin sur réseau à 2 sources (E₁, E₂)', ar: 'ثيفنان لشبكة بمصدرين (E₁, E₂)', en: '2-Source Network Thévenin Equivalent' },
         summary: {
           fr: 'Réduisez un réseau actif à deux piles vers une seule source E_th via Millman et R_th = R₁ // R₂.',

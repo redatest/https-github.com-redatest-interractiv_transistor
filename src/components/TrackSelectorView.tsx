@@ -272,7 +272,7 @@ export const TrackSelectorView: React.FC<Props> = ({
                   {tr(lang, 'Mailles, Nœuds & Thévenin', 'الحلقات والعقد وثيفنان', 'KVL, KCL & Thévenin')}
                 </h2>
                 <p className="text-xs font-mono-num text-stone-300 mt-1" dir="ltr">
-                  KVL ∑U = 0 · KCL ∑I = 0 · Thévenin
+                  Série &amp; Parallèle · KVL · KCL · Thévenin
                 </p>
               </div>
 
@@ -293,9 +293,9 @@ export const TrackSelectorView: React.FC<Props> = ({
               <p className="text-sm text-stone-700 dark:text-stone-200 leading-relaxed">
                 {tr(
                   lang,
-                  'Les lois fondamentales de l’analyse de circuits : loi des mailles (∑U = 0), pont diviseur en charge, loi des nœuds (∑I = 0), piège des LEDs parallèles, théorème de Millman, pont de Wheatstone, pile r_i et théorème de Thévenin (E_th, R_th).',
-                  'قواعد تحليل الدارات الأساسية: قانون الحلقات (∑U = 0)، المقسّم المحمّل، قانون العقد (∑I = 0)، فخ مصابيح LED، ميلمان، جسر ويتستون ومبرهنة ثيفنان (E_th, R_th).',
-                  'Core circuit laws: Kirchhoff’s Voltage Law (∑U = 0), loaded dividers, KCL current conservation, parallel LED traps, Millman 2-mesh solver, Wheatstone bridge, battery r_i, and Thévenin’s theorem (E_th, R_th).'
+                  'Des bases aux réseaux avancés : résistances en série & parallèle (R_eq), loi des mailles (∑U = 0), pont diviseur en charge, loi des nœuds (∑I = 0), piège des LEDs, Millman, pont de Wheatstone, pile r_i et théorème de Thévenin.',
+                  'من الأساسيات إلى الشبكات المتقدمة: المقاومات على التوالي والتوازي (R_eq)، قانون الحلقات (∑U = 0)، المقسّم المحمّل، قانون العقد (∑I = 0)، ميلمان، جسر ويتستون ومبرهنة ثيفنان.',
+                  'From foundations to network analysis: series & parallel resistors (R_eq), KVL (∑U = 0), loaded dividers, KCL (∑I = 0), parallel LED traps, Millman 2-mesh solver, Wheatstone bridge, battery r_i, and Thévenin’s theorem.'
                 )}
               </p>
 

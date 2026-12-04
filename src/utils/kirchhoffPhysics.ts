@@ -79,6 +79,8 @@ export interface KirchhoffSimReadout {
   eTh: number;
   rTh: number;
   iNortonMA: number;
+  // Equivalent resistance seen by the source E1 (when defined)
+  rEq?: number;
 }
 
 export function createDefaultKirchhoffParams(
@@ -149,6 +151,7 @@ export function computeKirchhoffSimulation(params: KirchhoffSimParams): Kirchhof
   let eTh = 0;
   let rTh = 0;
   let iNortonMA = 0;
+  let rEq: number | undefined;
 
   switch (params.topology) {
     case 'series-2r': {
@@ -168,6 +171,7 @@ export function computeKirchhoffSimulation(params: KirchhoffSimParams): Kirchhof
         warningAr = `تنبيه: القطع لا يجعل الجهد صفراً في كل مكان؛ بل يمنع التيار ويحمل كامل جهد البطارية!`;
         warningEn = `Classic diagnostic rule: an open branch carries 0 mA and drops the entire loop EMF E₁!`;
       } else if (params.faultMode === 'short') {
+        rEq = r1;
         const iA = e1 / r1;
         iTotalMA = iA * 1000;
         i1MA = iTotalMA;
@@ -186,7 +190,8 @@ export function computeKirchhoffSimulation(params: KirchhoffSimParams): Kirchhof
         warningAr = `عند قصر R₂ يهبط جهد النقطة A إلى 0V ويرتفع التيار إلى ${iTotalMA.toFixed(1)} mA.`;
         warningEn = `With R₂ shorted, V_A collapses to 0 V and current surges to E₁/R₁ = ${iTotalMA.toFixed(1)} mA.`;
       } else {
-        const iA = e1 / (r1 + r2);
+        rEq = r1 + r2;
+        const iA = e1 / rEq;
         iTotalMA = iA * 1000;
         i1MA = iTotalMA;
         i2MA = iTotalMA;
@@ -198,9 +203,9 @@ export function computeKirchhoffSimulation(params: KirchhoffSimParams): Kirchhof
         loadPowerMW = u2 * iTotalMA;
         efficiencyPct = (u2 / e1) * 100;
         kvlLoop1ResidualV = e1 - u1 - u2;
-        statusFr = `Maille fermée : E₁ (${e1.toFixed(2)} V) = U₁ (${u1.toFixed(2)} V) + U₂ (${u2.toFixed(2)} V).`;
-        statusAr = `حلقة مغلقة: E₁ (${e1.toFixed(2)} V) = U₁ (${u1.toFixed(2)} V) + U₂ (${u2.toFixed(2)} V).`;
-        statusEn = `Closed loop: E₁ (${e1.toFixed(2)} V) = U₁ (${u1.toFixed(2)} V) + U₂ (${u2.toFixed(2)} V).`;
+        statusFr = `Série : R_eq = ${(rEq >= 1000 ? `${(rEq / 1000).toFixed(2)} kΩ` : `${rEq} Ω`)} · E₁ (${e1.toFixed(2)} V) = U₁ (${u1.toFixed(2)} V) + U₂ (${u2.toFixed(2)} V).`;
+        statusAr = `توالي: R_eq = ${(rEq >= 1000 ? `${(rEq / 1000).toFixed(2)} kΩ` : `${rEq} Ω`)} · E₁ (${e1.toFixed(2)} V) = U₁ (${u1.toFixed(2)} V) + U₂ (${u2.toFixed(2)} V).`;
+        statusEn = `Series: R_eq = ${(rEq >= 1000 ? `${(rEq / 1000).toFixed(2)} kΩ` : `${rEq} Ω`)} · E₁ (${e1.toFixed(2)} V) = U₁ (${u1.toFixed(2)} V) + U₂ (${u2.toFixed(2)} V).`;
       }
       break;
     }
@@ -219,7 +224,8 @@ export function computeKirchhoffSimulation(params: KirchhoffSimParams): Kirchhof
         statusAr = `قطع في R₃: التيار = 0 mA، وبالتالي U₁ = U₂ = 0V و U₃ = ${e1.toFixed(2)} V.`;
         statusEn = `Open fault at R₃: I = 0 mA, U₁ = 0 V, U₂ = 0 V, U₃ = ${e1.toFixed(2)} V.`;
       } else if (params.faultMode === 'short') {
-        const iA = e1 / (r1 + r2);
+        rEq = r1 + r2;
+        const iA = e1 / rEq;
         iTotalMA = iA * 1000;
         i1MA = iTotalMA;
         i2MA = iTotalMA;
@@ -232,11 +238,12 @@ export function computeKirchhoffSimulation(params: KirchhoffSimParams): Kirchhof
         vOut = 0;
         totalPowerMW = e1 * iTotalMA;
         kvlLoop1ResidualV = e1 - u1 - u2 - u3;
-        statusFr = `Court-circuit sur R₃ : U₃ = 0 V, la tension se répartit sur R₁ + R₂ seulement.`;
-        statusAr = `قصر على R₃: الجهد U₃ = 0 V، ويتوزع الجهد على R₁ و R₂ فقط.`;
-        statusEn = `Short on R₃: U₃ = 0 V, source divides across R₁ + R₂ only.`;
+        statusFr = `Court-circuit sur R₃ : U₃ = 0 V, R_eq chute à ${rEq} Ω (R₁ + R₂).`;
+        statusAr = `قصر على R₃: الجهد U₃ = 0 V، وتنخفض المقاومة المكافئة إلى ${rEq} Ω.`;
+        statusEn = `Short on R₃: U₃ = 0 V, R_eq drops to ${rEq} Ω (R₁ + R₂ only).`;
       } else {
         const rTot = r1 + r2 + r3;
+        rEq = rTot;
         const iA = e1 / rTot;
         iTotalMA = iA * 1000;
         i1MA = iTotalMA;
@@ -252,9 +259,9 @@ export function computeKirchhoffSimulation(params: KirchhoffSimParams): Kirchhof
         loadPowerMW = u3 * iTotalMA;
         efficiencyPct = (u3 / e1) * 100;
         kvlLoop1ResidualV = e1 - u1 - u2 - u3;
-        statusFr = `KVL 3 dipôles : ${u1.toFixed(2)} V + ${u2.toFixed(2)} V + ${u3.toFixed(2)} V = ${e1.toFixed(2)} V.`;
-        statusAr = `قانون الحلقات لـ3 مقاومات: ${u1.toFixed(2)} + ${u2.toFixed(2)} + ${u3.toFixed(2)} = ${e1.toFixed(2)} V.`;
-        statusEn = `3-resistor KVL: ${u1.toFixed(2)} V + ${u2.toFixed(2)} V + ${u3.toFixed(2)} V = ${e1.toFixed(2)} V.`;
+        statusFr = `Série 3R : R_eq = ${(rTot / 1000).toFixed(2)} kΩ · ${u1.toFixed(2)} + ${u2.toFixed(2)} + ${u3.toFixed(2)} = ${e1.toFixed(2)} V.`;
+        statusAr = `توالي 3 مقاومات: R_eq = ${(rTot / 1000).toFixed(2)} kΩ · المجموع = ${e1.toFixed(2)} V.`;
+        statusEn = `3-resistor series: R_eq = ${(rTot / 1000).toFixed(2)} kΩ · ${u1.toFixed(2)} + ${u2.toFixed(2)} + ${u3.toFixed(2)} = ${e1.toFixed(2)} V.`;
       }
       break;
     }
@@ -364,6 +371,7 @@ export function computeKirchhoffSimulation(params: KirchhoffSimParams): Kirchhof
         i1MA = (e1 / r1) * 1000;
         i2MA = params.faultMode === 'open' ? 0 : (e1 / r2) * 1000;
         iTotalMA = i1MA + i2MA;
+        rEq = params.faultMode === 'open' ? r1 : (r1 * r2) / (r1 + r2);
         vA = e1;
         vOut = e1;
         u1 = e1;
@@ -375,16 +383,16 @@ export function computeKirchhoffSimulation(params: KirchhoffSimParams): Kirchhof
         loadPowerMW = totalPowerMW;
         statusFr =
           params.faultMode === 'open'
-            ? `Branche 2 coupée (I₂ = 0) : I₁ reste ${i1MA.toFixed(2)} mA et I_tot = I₁.`
-            : `Nœud A (KCL) : I_tot (${iTotalMA.toFixed(2)} mA) = I₁ (${i1MA.toFixed(2)} mA) + I₂ (${i2MA.toFixed(2)} mA).`;
+            ? `Branche 2 coupée (I₂ = 0) : R_eq = R₁ = ${rEq.toFixed(0)} Ω · I₁ reste ${i1MA.toFixed(2)} mA.`
+            : `Parallèle : R_eq = ${rEq.toFixed(0)} Ω (< ${Math.min(r1, r2)} Ω) · I_tot = ${i1MA.toFixed(2)} + ${i2MA.toFixed(2)} = ${iTotalMA.toFixed(2)} mA.`;
         statusAr =
           params.faultMode === 'open'
-            ? `قطع في الفرع الثاني (I₂ = 0): يبقى I₁ = ${i1MA.toFixed(2)} mA دون تأثر.`
-            : `العقدة A (قانون العقد): I_tot (${iTotalMA.toFixed(2)} mA) = I₁ (${i1MA.toFixed(2)} mA) + I₂ (${i2MA.toFixed(2)} mA).`;
+            ? `قطع في الفرع الثاني (I₂ = 0): تصبح R_eq = ${rEq.toFixed(0)} Ω ويبقى I₁ = ${i1MA.toFixed(2)} mA.`
+            : `توازي: R_eq = ${rEq.toFixed(0)} Ω (< ${Math.min(r1, r2)} Ω) · I_tot = ${i1MA.toFixed(2)} + ${i2MA.toFixed(2)} = ${iTotalMA.toFixed(2)} mA.`;
         statusEn =
           params.faultMode === 'open'
-            ? `Branch 2 open (I₂ = 0 mA): Branch 1 stays untouched at ${i1MA.toFixed(2)} mA.`
-            : `Node A (KCL): I_tot (${iTotalMA.toFixed(2)} mA) = I₁ (${i1MA.toFixed(2)} mA) + I₂ (${i2MA.toFixed(2)} mA).`;
+            ? `Branch 2 open (I₂ = 0 mA): R_eq = ${rEq.toFixed(0)} Ω · Branch 1 stays at ${i1MA.toFixed(2)} mA.`
+            : `Parallel: R_eq = ${rEq.toFixed(0)} Ω (< ${Math.min(r1, r2)} Ω) · I_tot = ${i1MA.toFixed(2)} + ${i2MA.toFixed(2)} = ${iTotalMA.toFixed(2)} mA.`;
       }
       break;
     }
@@ -394,6 +402,8 @@ export function computeKirchhoffSimulation(params: KirchhoffSimParams): Kirchhof
       i2MA = (e1 / r2) * 1000;
       i3MA = params.faultMode === 'open' ? 0 : (e1 / r3) * 1000;
       iTotalMA = i1MA + i2MA + i3MA;
+      const gTot = 1 / r1 + 1 / r2 + (params.faultMode === 'open' ? 0 : 1 / r3);
+      rEq = 1 / gTot;
       vA = e1;
       vOut = e1;
       u1 = e1;
@@ -404,9 +414,9 @@ export function computeKirchhoffSimulation(params: KirchhoffSimParams): Kirchhof
       kclNodeResidualMA = iTotalMA - i1MA - i2MA - i3MA;
       totalPowerMW = e1 * iTotalMA;
       loadPowerMW = totalPowerMW;
-      statusFr = `Nœud à 3 branches : ${i1MA.toFixed(1)} + ${i2MA.toFixed(1)} + ${i3MA.toFixed(1)} = ${iTotalMA.toFixed(1)} mA.`;
-      statusAr = `عقدة بثلاثة فروع: ${i1MA.toFixed(1)} + ${i2MA.toFixed(1)} + ${i3MA.toFixed(1)} = ${iTotalMA.toFixed(1)} mA.`;
-      statusEn = `3-branch KCL junction: ${i1MA.toFixed(1)} + ${i2MA.toFixed(1)} + ${i3MA.toFixed(1)} = ${iTotalMA.toFixed(1)} mA.`;
+      statusFr = `Parallèle 3 branches : R_eq = ${rEq.toFixed(0)} Ω · ${i1MA.toFixed(1)} + ${i2MA.toFixed(1)} + ${i3MA.toFixed(1)} = ${iTotalMA.toFixed(1)} mA.`;
+      statusAr = `توازي 3 فروع: R_eq = ${rEq.toFixed(0)} Ω · مجموع التيارات = ${iTotalMA.toFixed(1)} mA.`;
+      statusEn = `3-branch parallel: R_eq = ${rEq.toFixed(0)} Ω · ${i1MA.toFixed(1)} + ${i2MA.toFixed(1)} + ${i3MA.toFixed(1)} = ${iTotalMA.toFixed(1)} mA.`;
       break;
     }
 
@@ -768,5 +778,6 @@ export function computeKirchhoffSimulation(params: KirchhoffSimParams): Kirchhof
     eTh,
     rTh,
     iNortonMA,
+    rEq,
   };
 }

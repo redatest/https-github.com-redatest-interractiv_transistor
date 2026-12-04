@@ -1003,7 +1003,7 @@ export function computeMosfetVoltageSteps(
 }
 
 // ============================================================================
-// 3. KIRCHHOFF & THÉVENIN TRACK — ALL 9 CHAPTERS & ALL 17 EXAMPLES
+// 3. KIRCHHOFF & THÉVENIN TRACK — ALL 11 CHAPTERS & ALL 23 EXAMPLES
 // ============================================================================
 export function computeKirchhoffVoltageSteps(
   p: KirchhoffSimParams,
@@ -1011,6 +1011,109 @@ export function computeKirchhoffVoltageSteps(
   lang: Lang
 ): VoltageCalcReport {
   const top = p.topology;
+
+  // CH 1: RESISTORS IN SERIES (Pedagogical R_eq + current + drops)
+  if (p.chapterId === 1 && (top === 'series-2r' || top === 'series-3r')) {
+    const is3 = top === 'series-3r';
+    const rTot = is3 ? p.r1 + p.r2 + p.r3 : p.r1 + p.r2;
+    const eqVal = p.faultMode === 'open' ? '∞ Ω' : p.faultMode === 'short' ? fmtR(is3 ? p.r1 + p.r2 : p.r1) : fmtR(rTot);
+    return {
+      headerTitle: tr(
+        lang,
+        `Calcul Série · R_eq et tensions (${is3 ? '3' : '2'} résistances)`,
+        `حساب التوالي · R_eq والجهود (${is3 ? '3' : '2'} مقاومات)`,
+        `Series Calculation · R_eq & Voltages (${is3 ? '3' : '2'} Resistors)`
+      ),
+      summaryEquation: is3
+        ? `R_eq = ${fmtR(p.r1)} + ${fmtR(p.r2)} + ${fmtR(p.r3)} = ${eqVal}  |  E₁ = ${sim.u1.toFixed(2)} + ${sim.u2.toFixed(2)} + ${sim.u3.toFixed(2)} = ${p.e1.toFixed(2)} V`
+        : `R_eq = ${fmtR(p.r1)} + ${fmtR(p.r2)} = ${eqVal}  |  E₁ = ${sim.u1.toFixed(2)} + ${sim.u2.toFixed(2)} = ${p.e1.toFixed(2)} V`,
+      steps: [
+        {
+          label: tr(lang, '1. Résistance équivalente totale R_eq (somme directe)', '1. المقاومة المكافئة الكلية R_eq (جمع مباشر)', '1. Total equivalent resistance R_eq (direct sum)'),
+          formula: is3 ? 'R_eq = R₁ + R₂ + R₃' : 'R_eq = R₁ + R₂',
+          substitution: p.faultMode === 'open'
+            ? 'Rupture dans la chaîne → circuit ouvert'
+            : p.faultMode === 'short'
+            ? (is3 ? `${p.r1} + ${p.r2} Ω (R₃ court-circuitée)` : `${p.r1} Ω (R₂ court-circuitée)`)
+            : is3
+            ? `${p.r1} + ${p.r2} + ${p.r3} Ω`
+            : `${p.r1} + ${p.r2} Ω`,
+          result: eqVal,
+          tone: 'emerald',
+        },
+        {
+          label: tr(lang, '2. Courant commun dans toute la chaîne', '2. التيار المشترك في السلسلة كلها', '2. Shared series loop current I'),
+          formula: 'I = E₁ / R_eq',
+          substitution: p.faultMode === 'open' ? '0 mA (chaîne coupée)' : `${p.e1.toFixed(1)} V / ${eqVal}`,
+          result: `${sim.iTotalMA.toFixed(2)} mA`,
+          tone: 'sky',
+        },
+        {
+          label: tr(lang, '3. Chutes proportionnelles U_k = R_k × I', '3. توزع الجهد على المقاومات U_k = R_k × I', '3. Proportional voltage drops U_k = R_k × I'),
+          formula: is3 ? 'U₁ = R₁·I  |  U₂ = R₂·I  |  U₃ = R₃·I' : 'U₁ = R₁·I  |  U₂ = R₂·I',
+          substitution: is3
+            ? `${sim.u1.toFixed(2)} V + ${sim.u2.toFixed(2)} V + ${sim.u3.toFixed(2)} V`
+            : `${sim.u1.toFixed(2)} V + ${sim.u2.toFixed(2)} V`,
+          result: is3
+            ? `U₁=${sim.u1.toFixed(2)}V · U₂=${sim.u2.toFixed(2)}V · U₃=${sim.u3.toFixed(2)}V`
+            : `U₁=${sim.u1.toFixed(2)}V · U₂=${sim.u2.toFixed(2)}V`,
+          tone: 'amber',
+        },
+      ],
+    };
+  }
+
+  // CH 2: RESISTORS IN PARALLEL (Pedagogical R_eq < min R_i + shared voltage + branch currents)
+  if (p.chapterId === 2 && (top === 'parallel-2' || top === 'parallel-3')) {
+    const is3 = top === 'parallel-3';
+    const isShort = p.faultMode === 'short';
+    const isOpen = p.faultMode === 'open';
+    const gSum = 1 / p.r1 + (isOpen && !is3 ? 0 : 1 / p.r2) + (is3 && !isOpen ? 1 / p.r3 : 0);
+    const rEqVal = isShort ? 0 : 1 / gSum;
+    const minBranch = is3 ? Math.min(p.r1, p.r2, p.r3) : Math.min(p.r1, p.r2);
+    return {
+      headerTitle: tr(
+        lang,
+        `Calcul Parallèle · R_eq (< ${fmtR(minBranch)}) et courants`,
+        `حساب التوازي · R_eq (< ${fmtR(minBranch)}) والتيارات`,
+        `Parallel Calculation · R_eq (< ${fmtR(minBranch)}) & Currents`
+      ),
+      summaryEquation: isShort
+        ? `Court-circuit parallèle : R_eq → 0 Ω · V_bus effondré à 0.00 V`
+        : `R_eq = ${fmtR(rEqVal)} (< ${fmtR(minBranch)})  |  U_branches = ${sim.vA.toFixed(2)} V  |  I_tot = ${sim.iTotalMA.toFixed(2)} mA`,
+      steps: [
+        {
+          label: tr(lang, '1. Résistance équivalente R_eq (toujours < min R_i)', '1. المقاومة المكافئة R_eq (أصغر دائماً من أصغر فرع)', '1. Equivalent resistance R_eq (always < min R_i)'),
+          formula: is3 ? '1/R_eq = 1/R₁ + 1/R₂ + 1/R₃' : 'R_eq = (R₁ × R₂) / (R₁ + R₂)',
+          substitution: isShort
+            ? 'Branche en court-circuit'
+            : isOpen
+            ? (is3 ? `R₃ coupée → R₁//R₂ = ${fmtR(rEqVal)}` : `R₂ coupée → R₁ = ${fmtR(p.r1)}`)
+            : is3
+            ? `1/(1/${p.r1} + 1/${p.r2} + 1/${p.r3})`
+            : `(${p.r1} × ${p.r2}) / (${p.r1} + ${p.r2})`,
+          result: isShort ? '≈ 0 Ω' : fmtR(rEqVal),
+          tone: isShort ? 'rose' : 'emerald',
+        },
+        {
+          label: tr(lang, '2. Tension identique sur toutes les branches', '2. نفس الجهد مطبّق على جميع الفروع', '2. Identical voltage shared across all branches'),
+          formula: is3 ? 'U₁ = U₂ = U₃ = E₁' : 'U₁ = U₂ = E₁',
+          substitution: isShort ? 'Bus tiré à 0 V' : `Chaque branche est reliée entre +${p.e1.toFixed(1)} V et GND`,
+          result: `${sim.vA.toFixed(2)} V`,
+          tone: 'sky',
+        },
+        {
+          label: tr(lang, '3. Courants par branche & somme totale I_tot = E₁ / R_eq', '3. تيارات الفروع والمجموع I_tot = E₁ / R_eq', '3. Branch currents & total I_tot = E₁ / R_eq'),
+          formula: is3 ? 'I_tot = E₁/R₁ + E₁/R₂ + E₁/R₃' : 'I_tot = I₁ + I₂ = E₁ / R_eq',
+          substitution: is3
+            ? `${sim.i1MA.toFixed(1)} + ${sim.i2MA.toFixed(1)} + ${sim.i3MA.toFixed(1)} mA`
+            : `${sim.i1MA.toFixed(2)} + ${sim.i2MA.toFixed(2)} mA`,
+          result: `${sim.iTotalMA.toFixed(2)} mA`,
+          tone: 'amber',
+        },
+      ],
+    };
+  }
 
   if (top === 'series-2r') {
     const rTot = p.r1 + p.r2;

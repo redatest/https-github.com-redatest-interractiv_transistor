@@ -278,7 +278,7 @@ export default function App() {
               {track === 'mosfet'
                 ? tr(lang, 'Filière MOSFET · Effet de Champ & Puissance', 'مسار MOSFET · تأثير المجال والقدرة', 'MOSFET Track · Field-Effect & Power')
                 : track === 'kirchhoff'
-                ? tr(lang, 'Filière Kirchhoff & Thévenin · Série/Parallèle, Mailles, Nœuds & (E_th, R_th)', 'مسار كيرشوف وثيفنان · التوالي والتوازي، الحلقات، العقد ومكافئ ثيفنان', 'Kirchhoff & Thévenin Track · Series/Parallel, KVL, KCL & (E_th, R_th)')
+                ? tr(lang, 'Filière Kirchhoff & Réseaux · Mailles, Nœuds, Thévenin/Norton, Superposition & RC', 'مسار كيرشوف والشبكات · الحلقات، العقد، ثيفنان ونورتن، التراكب و RC', 'Kirchhoff & Networks Track · KVL/KCL, Thévenin/Norton, Superposition & RC')
                 : track === 'bjt'
                 ? `1-100 Transistor Circuits · Colin Mitchell · ${tr(lang, 'BJT Bipolaire', 'BJT ثنائي القطب', 'BJT Bipolar')}`
                 : tr(lang, 'Électronique Interactive · BJT, MOSFET & Kirchhoff', 'الإلكترونيات التفاعلية · BJT و MOSFET وكيرشوف', 'Interactive Electronics · BJT, MOSFET & Kirchhoff')}
@@ -515,9 +515,9 @@ export default function App() {
               : track === 'kirchhoff'
               ? tr(
                   lang,
-                  'Cours interactif Circuits & Kirchhoff : Série/Parallèle, KVL, KCL, Millman, pont de Wheatstone & Thévenin',
-                  'دورة الدارات وكيرشوف التفاعلية: التوالي والتوازي، الحلقات، العقد، ميلمان وثيفنان',
-                  'Interactive Circuits & Kirchhoff Course: Series/Parallel, KVL, KCL, Millman, Wheatstone & Thévenin'
+                  'Cours interactif Circuits & Kirchhoff : Série/Parallèle, KVL, KCL, Thévenin/Norton, Superposition, Mixte & RC',
+                  'دورة الدارات وكيرشوف التفاعلية: التوالي والتوازي، الحلقات، العقد، ثيفنان ونورتن، التراكب، المختلطة و RC',
+                  'Interactive Circuits & Kirchhoff Course: Series/Parallel, KVL, KCL, Thévenin/Norton, Superposition, Mixed & RC'
                 )
               : tr(
                   lang,

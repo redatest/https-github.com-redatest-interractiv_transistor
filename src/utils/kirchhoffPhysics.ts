@@ -10,7 +10,11 @@ export type KirchhoffTopology =
   | 'two-mesh-millman'
   | 'wheatstone-bridge'
   | 'internal-resistance'
-  | 'thevenin-equiv';
+  | 'thevenin-equiv'
+  | 'norton-equiv'
+  | 'superposition-2mesh'
+  | 'mixed-series-parallel'
+  | 'rc-transient';
 
 export type KirchhoffFaultMode = 'none' | 'open' | 'short';
 
@@ -33,6 +37,11 @@ export interface KirchhoffSimParams {
   vfLed2: number; // Forward voltage of LED2 (e.g. 3.1V Blue)
   faultMode: KirchhoffFaultMode; // 'none' | 'open' | 'short'
   showTheveninEquivalent?: boolean; // Toggle reduced Eth + Rth view
+  showNortonCurrentSource?: boolean; // Toggle Norton (IN // RN) vs Thévenin (Eth, Rth)
+  superpositionMode?: 'both' | 'e1-only' | 'e2-only'; // Active sources in Superposition
+  rcPhase?: 'charge' | 'discharge'; // RC transient mode
+  capacitanceUF?: number; // Capacitor value in uF
+  timeRatioTau?: number; // Normalized time t / tau (0 .. 5.5)
 }
 
 export interface KirchhoffSimReadout {
@@ -81,6 +90,17 @@ export interface KirchhoffSimReadout {
   iNortonMA: number;
   // Equivalent resistance seen by the source E1 (when defined)
   rEq?: number;
+  // Mixed / RC / Superposition extra telemetry
+  r23?: number;
+  tauSec?: number;
+  rcTimeSec?: number;
+  chargePct?: number;
+  supVa1?: number;
+  supVa2?: number;
+  supVaTotal?: number;
+  supI3_1MA?: number;
+  supI3_2MA?: number;
+  supI3TotalMA?: number;
 }
 
 export function createDefaultKirchhoffParams(
@@ -104,6 +124,11 @@ export function createDefaultKirchhoffParams(
     vfLed2: 3.1,
     faultMode: 'none',
     showTheveninEquivalent: false,
+    showNortonCurrentSource: true,
+    superpositionMode: 'both',
+    rcPhase: 'charge',
+    capacitanceUF: 470,
+    timeRatioTau: 1.0,
     ...overrides,
   };
 }
@@ -152,6 +177,16 @@ export function computeKirchhoffSimulation(params: KirchhoffSimParams): Kirchhof
   let rTh = 0;
   let iNortonMA = 0;
   let rEq: number | undefined;
+  let r23: number | undefined;
+  let tauSec: number | undefined;
+  let rcTimeSec: number | undefined;
+  let chargePct: number | undefined;
+  let supVa1: number | undefined;
+  let supVa2: number | undefined;
+  let supVaTotal: number | undefined;
+  let supI3_1MA: number | undefined;
+  let supI3_2MA: number | undefined;
+  let supI3TotalMA: number | undefined;
 
   switch (params.topology) {
     case 'series-2r': {
@@ -739,6 +774,226 @@ export function computeKirchhoffSimulation(params: KirchhoffSimParams): Kirchhof
       }
       break;
     }
+
+    case 'norton-equiv': {
+      const isParallelCombine = params.exampleId === 'norton-parallel-combine';
+      rTh = (r1 * r2) / (r1 + r2);
+      if (isParallelCombine) {
+        // Two current branches I_N1 = E1/R1 and I_N2 = E2/R2 in parallel with RN = R1 // R2
+        const iN1A = e1 / r1;
+        const iN2A = e2 / r2;
+        const iNTotA = iN1A + iN2A;
+        iNortonMA = iNTotA * 1000;
+        eTh = iNTotA * rTh;
+        supI3_1MA = iN1A * 1000;
+        supI3_2MA = iN2A * 1000;
+      } else {
+        eTh = e1 * (r2 / (r1 + r2));
+        iNortonMA = (eTh / rTh) * 1000;
+      }
+      rEq = rTh;
+
+      if (!params.loadConnected) {
+        vA = eTh;
+        vOut = eTh;
+        uLoad = eTh;
+        iLoadMA = 0;
+        // All Norton current I_N circulates internally through R_N when A-B are open
+        i1MA = iNortonMA;
+        i2MA = iNortonMA;
+        iTotalMA = iNortonMA;
+        u1 = eTh;
+        u2 = eTh;
+        kclNodeResidualMA = iNortonMA - i2MA - iLoadMA;
+        kvlLoop1ResidualV = eTh - uLoad;
+        efficiencyPct = 100;
+        statusFr = `À vide (A–B ouverts) : tout I_N (${iNortonMA.toFixed(2)} mA) traverse R_N (${rTh.toFixed(0)} Ω) → V_AB = I_N·R_N = E_th = ${eTh.toFixed(2)} V.`;
+        statusAr = `دون حمل (A–B مفتوحان): يمر كامل تيار نورتن (${iNortonMA.toFixed(2)} mA) في R_N فينتج V_AB = ${eTh.toFixed(2)} V.`;
+        statusEn = `Open-circuit (A–B open): entire I_N (${iNortonMA.toFixed(2)} mA) flows through R_N (${rTh.toFixed(0)} Ω) → V_AB = E_th = ${eTh.toFixed(2)} V.`;
+      } else {
+        // Current divider between R_N and R_L
+        const iNA = iNortonMA / 1000;
+        const iLoadA = iNA * (rTh / (rTh + rLoad));
+        const iRnA = iNA - iLoadA;
+        vOut = iLoadA * rLoad;
+        vA = vOut;
+        uLoad = vOut;
+        u3 = iLoadA * rTh;
+        iLoadMA = iLoadA * 1000;
+        i2MA = iRnA * 1000;
+        i1MA = iNortonMA;
+        iTotalMA = iLoadMA;
+        kclNodeResidualMA = iNortonMA - i2MA - iLoadMA;
+        kvlLoop1ResidualV = eTh - u3 - uLoad;
+        loadPowerMW = uLoad * iLoadMA;
+        totalPowerMW = eTh * iLoadMA;
+        efficiencyPct = eTh > 0 ? (uLoad / eTh) * 100 : 0;
+
+        statusFr = `Dualité Norton ↔ Thévenin : I_N = ${iNortonMA.toFixed(2)} mA · R_N = ${rTh.toFixed(0)} Ω → diviseur de courant I_L = ${iLoadMA.toFixed(2)} mA (V_L = ${uLoad.toFixed(2)} V).`;
+        statusAr = `ازدواجية نورتن ↔ ثيفنان: I_N = ${iNortonMA.toFixed(2)} mA و R_N = ${rTh.toFixed(0)} Ω ← مجزئ التيار يعطي I_L = ${iLoadMA.toFixed(2)} mA.`;
+        statusEn = `Norton ↔ Thévenin duality: I_N = ${iNortonMA.toFixed(2)} mA · R_N = ${rTh.toFixed(0)} Ω → current divider gives I_L = ${iLoadMA.toFixed(2)} mA (V_L = ${uLoad.toFixed(2)} V).`;
+      }
+      break;
+    }
+
+    case 'superposition-2mesh': {
+      const mode = params.superpositionMode ?? 'both';
+      const g1 = 1 / r1;
+      const g2 = 1 / r2;
+      const g3 = 1 / r3;
+      const gSum = g1 + g2 + g3;
+
+      // Sub-circuit 1: E1 active, E2 = 0V (shorted)
+      const va1 = (e1 * g1) / gSum;
+      const i1_1MA = ((e1 - va1) / r1) * 1000;
+      const i2_1MA = ((0 - va1) / r2) * 1000;
+      const i3_1MA = (va1 / r3) * 1000;
+
+      // Sub-circuit 2: E2 active, E1 = 0V (shorted)
+      const va2 = (e2 * g2) / gSum;
+      const i1_2MA = ((0 - va2) / r1) * 1000;
+      const i2_2MA = ((e2 - va2) / r2) * 1000;
+      const i3_2MA = (va2 / r3) * 1000;
+
+      // Total real circuit (exact linear sum)
+      const vaTot = va1 + va2;
+      const i1TotMA = i1_1MA + i1_2MA;
+      const i2TotMA = i2_1MA + i2_2MA;
+      const i3TotMA = i3_1MA + i3_2MA;
+
+      supVa1 = va1;
+      supVa2 = va2;
+      supVaTotal = vaTot;
+      supI3_1MA = i3_1MA;
+      supI3_2MA = i3_2MA;
+      supI3TotalMA = i3TotMA;
+
+      const activeE1 = mode === 'e2-only' ? 0 : e1;
+      const activeE2 = mode === 'e1-only' ? 0 : e2;
+
+      vPlus = activeE1;
+      vB = activeE2;
+      vA = mode === 'e1-only' ? va1 : mode === 'e2-only' ? va2 : vaTot;
+      vOut = vA;
+      i1MA = mode === 'e1-only' ? i1_1MA : mode === 'e2-only' ? i1_2MA : i1TotMA;
+      i2MA = mode === 'e1-only' ? i2_1MA : mode === 'e2-only' ? i2_2MA : i2TotMA;
+      i3MA = mode === 'e1-only' ? i3_1MA : mode === 'e2-only' ? i3_2MA : i3TotMA;
+      iTotalMA = i3MA;
+      u1 = activeE1 - vA;
+      u2 = activeE2 - vA;
+      u3 = vA;
+      kclNodeResidualMA = i1MA + i2MA - i3MA;
+      kvlLoop1ResidualV = activeE1 - u1 - u3;
+      kvlLoop2ResidualV = activeE2 - u2 - u3;
+      totalPowerMW = Math.max(0, activeE1 * i1MA) + Math.max(0, activeE2 * i2MA);
+      loadPowerMW = u3 * i3MA;
+      efficiencyPct = totalPowerMW > 0 ? Math.min(100, (loadPowerMW / totalPowerMW) * 100) : 0;
+
+      if (mode === 'e1-only') {
+        statusFr = `État 1 (E₁ seule, E₂ = 0 V) : V_A' = ${va1.toFixed(2)} V · I₃' = ${i3_1MA.toFixed(2)} mA · I₂' = ${i2_1MA.toFixed(2)} mA.`;
+        statusAr = `الحالة ١ (E₁ فقط و E₂ = 0V): V_A' = ${va1.toFixed(2)} V · I₃' = ${i3_1MA.toFixed(2)} mA.`;
+        statusEn = `State 1 (E₁ active, E₂ shorted): V_A' = ${va1.toFixed(2)} V · I₃' = ${i3_1MA.toFixed(2)} mA · I₂' = ${i2_1MA.toFixed(2)} mA.`;
+      } else if (mode === 'e2-only') {
+        statusFr = `État 2 (E₂ seule, E₁ = 0 V) : V_A'' = ${va2.toFixed(2)} V · I₃'' = ${i3_2MA.toFixed(2)} mA · I₁'' = ${i1_2MA.toFixed(2)} mA.`;
+        statusAr = `الحالة ٢ (E₂ فقط و E₁ = 0V): V_A'' = ${va2.toFixed(2)} V · I₃'' = ${i3_2MA.toFixed(2)} mA.`;
+        statusEn = `State 2 (E₂ active, E₁ shorted): V_A'' = ${va2.toFixed(2)} V · I₃'' = ${i3_2MA.toFixed(2)} mA · I₁'' = ${i1_2MA.toFixed(2)} mA.`;
+      } else {
+        statusFr = `Superposition exacte : V_A = ${va1.toFixed(2)} + ${va2.toFixed(2)} = ${vaTot.toFixed(2)} V · I₃ = ${i3_1MA.toFixed(2)} + ${i3_2MA.toFixed(2)} = ${i3TotMA.toFixed(2)} mA.`;
+        statusAr = `التراكب الدقيق: V_A = ${va1.toFixed(2)} + ${va2.toFixed(2)} = ${vaTot.toFixed(2)} V · I₃ = ${i3TotMA.toFixed(2)} mA.`;
+        statusEn = `Exact superposition: V_A = ${va1.toFixed(2)} + ${va2.toFixed(2)} = ${vaTot.toFixed(2)} V · I₃ = ${i3_1MA.toFixed(2)} + ${i3_2MA.toFixed(2)} = ${i3TotMA.toFixed(2)} mA.`;
+      }
+      break;
+    }
+
+    case 'mixed-series-parallel': {
+      r23 = (r2 * r3) / (r2 + r3);
+      rEq = r1 + r23;
+      const i1A = e1 / rEq;
+      vA = i1A * r23;
+      vOut = vA;
+      u1 = i1A * r1;
+      u2 = vA;
+      u3 = vA;
+      i1MA = i1A * 1000;
+      iTotalMA = i1MA;
+      i2MA = (vA / r2) * 1000;
+      i3MA = (vA / r3) * 1000;
+      kclNodeResidualMA = i1MA - i2MA - i3MA;
+      kvlLoop1ResidualV = e1 - u1 - vA;
+      kvlLoop2ResidualV = u2 - u3;
+      totalPowerMW = e1 * iTotalMA;
+      loadPowerMW = vA * iTotalMA; // Power delivered to the parallel block (R2 // R3)
+      efficiencyPct = totalPowerMW > 0 ? (loadPowerMW / totalPowerMW) * 100 : 0;
+
+      const matched = Math.abs(r23 - r1) / r1 < 0.08;
+      if (params.exampleId === 'mixed-max-power') {
+        const pMaxMW = ((e1 * e1) / (4 * r1)) * 1000;
+        statusFr = `Adaptation mixte : R₂//R₃ = ${r23.toFixed(0)} Ω vs R₁ = ${r1} Ω · P_charge = ${loadPowerMW.toFixed(1)} mW (max théorique ${pMaxMW.toFixed(1)} mW).`;
+        statusAr = `مواءمة القدرة: R₂//R₃ = ${r23.toFixed(0)} Ω مقابل R₁ = ${r1} Ω · قدرة الحمل = ${loadPowerMW.toFixed(1)} mW.`;
+        statusEn = `Power matching: R₂//R₃ = ${r23.toFixed(0)} Ω vs R₁ = ${r1} Ω · P_load = ${loadPowerMW.toFixed(1)} mW (theoretical max ${pMaxMW.toFixed(1)} mW).`;
+        if (matched) {
+          warningFr = `Transfert maximal atteint (R₂//R₃ ≈ R₁) : η = 50 % et P_charge est à son sommet !`;
+          warningAr = `تحقق أقصى نقل للقدرة (R₂//R₃ ≈ R₁) بكفاءة 50% !`;
+          warningEn = `Maximum power transfer reached (R₂//R₃ ≈ R₁): η = 50% and load power peaks!`;
+        }
+      } else {
+        statusFr = `Mixte : R₂//R₃ = ${r23.toFixed(0)} Ω → R_eq = ${rEq.toFixed(0)} Ω · I₁ = ${i1MA.toFixed(2)} mA = ${i2MA.toFixed(2)} + ${i3MA.toFixed(2)} mA.`;
+        statusAr = `دارة مختلطة: R₂//R₃ = ${r23.toFixed(0)} Ω ← R_eq = ${rEq.toFixed(0)} Ω · I₁ = ${i1MA.toFixed(2)} mA.`;
+        statusEn = `Mixed network: R₂//R₃ = ${r23.toFixed(0)} Ω → R_eq = ${rEq.toFixed(0)} Ω · I₁ = ${i1MA.toFixed(2)} mA = ${i2MA.toFixed(2)} + ${i3MA.toFixed(2)} mA.`;
+      }
+      break;
+    }
+
+    case 'rc-transient': {
+      const capUF = Math.max(10, params.capacitanceUF ?? 470);
+      const capF = capUF * 1e-6;
+      const ratio = Math.max(0, Math.min(6, params.timeRatioTau ?? 1.0));
+      const phase = params.rcPhase ?? 'charge';
+      tauSec = r1 * capF;
+      rcTimeSec = ratio * tauSec;
+      const expFactor = Math.exp(-ratio);
+
+      if (phase === 'charge') {
+        const uC = e1 * (1 - expFactor);
+        const uR = e1 * expFactor;
+        const iA = uR / r1;
+        vPlus = e1;
+        vA = uC;
+        vOut = uC;
+        u1 = uR;
+        u2 = uC;
+        iTotalMA = iA * 1000;
+        i1MA = iTotalMA;
+        chargePct = (uC / e1) * 100;
+        kvlLoop1ResidualV = e1 - u1 - u2;
+        totalPowerMW = e1 * iTotalMA;
+        loadPowerMW = uC * iTotalMA;
+        efficiencyPct = chargePct;
+        statusFr = `Charge RC à t = ${ratio.toFixed(1)}τ (${rcTimeSec.toFixed(2)} s) : u_C = ${uC.toFixed(2)} V (${chargePct.toFixed(1)} %) · u_R = ${uR.toFixed(2)} V · I = ${iTotalMA.toFixed(2)} mA.`;
+        statusAr = `شحن RC عند t = ${ratio.toFixed(1)}τ (${rcTimeSec.toFixed(2)} s): u_C = ${uC.toFixed(2)} V (${chargePct.toFixed(1)}%) · u_R = ${uR.toFixed(2)} V.`;
+        statusEn = `RC Charge at t = ${ratio.toFixed(1)}τ (${rcTimeSec.toFixed(2)} s): u_C = ${uC.toFixed(2)} V (${chargePct.toFixed(1)}%) · u_R = ${uR.toFixed(2)} V · I = ${iTotalMA.toFixed(2)} mA.`;
+      } else {
+        const uC = e1 * expFactor;
+        const uR = -uC; // Discharge opposes convention: 0 - uR - uC = 0
+        const iA = uR / r1;
+        vPlus = 0;
+        vA = uC;
+        vOut = uC;
+        u1 = uR;
+        u2 = uC;
+        iTotalMA = iA * 1000;
+        i1MA = iTotalMA;
+        chargePct = (uC / e1) * 100;
+        kvlLoop1ResidualV = 0 - u1 - u2;
+        totalPowerMW = Math.abs(uC * iTotalMA);
+        loadPowerMW = totalPowerMW;
+        efficiencyPct = chargePct;
+        statusFr = `Décharge RC à t = ${ratio.toFixed(1)}τ (${rcTimeSec.toFixed(2)} s) : u_C = ${uC.toFixed(2)} V (${chargePct.toFixed(1)} %) · I = ${iTotalMA.toFixed(2)} mA.`;
+        statusAr = `تفريغ RC عند t = ${ratio.toFixed(1)}τ (${rcTimeSec.toFixed(2)} s): u_C = ${uC.toFixed(2)} V (${chargePct.toFixed(1)}%) · I = ${iTotalMA.toFixed(2)} mA.`;
+        statusEn = `RC Discharge at t = ${ratio.toFixed(1)}τ (${rcTimeSec.toFixed(2)} s): u_C = ${uC.toFixed(2)} V (${chargePct.toFixed(1)}%) · I = ${iTotalMA.toFixed(2)} mA.`;
+      }
+      break;
+    }
   }
 
   return {
@@ -779,5 +1034,15 @@ export function computeKirchhoffSimulation(params: KirchhoffSimParams): Kirchhof
     rTh,
     iNortonMA,
     rEq,
+    r23,
+    tauSec,
+    rcTimeSec,
+    chargePct,
+    supVa1,
+    supVa2,
+    supVaTotal,
+    supI3_1MA,
+    supI3_2MA,
+    supI3TotalMA,
   };
 }

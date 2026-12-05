@@ -1431,7 +1431,146 @@ export function computeKirchhoffVoltageSteps(
     };
   }
 
-  // CH 9: THÉVENIN EQUIVALENT ('thevenin-equiv')
+  if (top === 'norton-equiv') {
+    const isParallelCombine = p.exampleId === 'norton-parallel-combine';
+    return {
+      headerTitle: tr(lang, 'Calcul des tensions · Modèle de Norton (I_N, R_N)', 'حساب الجهود · نموذج نورتن المكافئ (I_N, R_N)', 'Voltage Calculation · Norton Equivalent (I_N, R_N)'),
+      summaryEquation: `I_N = ${(sim.iNortonMA ?? 0).toFixed(2)} mA · R_N = ${fmtR(sim.rTh)} → V_L = ${sim.uLoad.toFixed(2)} V`,
+      steps: [
+        {
+          label: tr(lang, '1. Courant de court-circuit Norton I_N', '1. تيار قصر نورتن I_N', '1. Norton short-circuit current I_N'),
+          formula: isParallelCombine ? 'I_N = I_N1 + I_N2 = E₁/R₁ + E₂/R₂' : 'I_N = E_th / R_N (= E₁ / R₁)',
+          substitution: isParallelCombine
+            ? `${(sim.supI3_1MA ?? 0).toFixed(2)} mA + ${(sim.supI3_2MA ?? 0).toFixed(2)} mA`
+            : `${sim.eTh.toFixed(2)} V / ${fmtR(sim.rTh)}`,
+          result: `${sim.iNortonMA.toFixed(2)} mA`,
+          tone: 'sky',
+        },
+        {
+          label: tr(lang, '2. Résistance parallèle R_N (= R_th)', '2. المقاومة الموازية R_N (= R_th)', '2. Parallel shunt R_N (= R_th)'),
+          formula: 'R_N = (R₁ × R₂) / (R₁ + R₂)',
+          substitution: `(${p.r1} × ${p.r2}) / (${p.r1} + ${p.r2})  →  E_th = ${sim.eTh.toFixed(2)} V`,
+          result: `${fmtR(sim.rTh)}`,
+          tone: 'emerald',
+        },
+        {
+          label: tr(lang, '3. Diviseur de courant & tension sur R_L', '3. مجزئ التيار وجهد الحمل V_L', '3. Current division & load voltage V_L'),
+          formula: p.loadConnected ? 'I_L = I_N × R_N / (R_N + R_L) · V_L = R_L · I_L' : 'V_AB = I_N × R_N (à vide)',
+          substitution: p.loadConnected
+            ? `${sim.iNortonMA.toFixed(2)} mA × ${sim.rTh.toFixed(0)} / (${sim.rTh.toFixed(0)} + ${p.rLoad}) = ${sim.iLoadMA.toFixed(2)} mA`
+            : `${sim.iNortonMA.toFixed(2)} mA × ${fmtR(sim.rTh)}`,
+          result: `${sim.uLoad.toFixed(2)} V`,
+          tone: 'amber',
+        },
+      ],
+    };
+  }
+
+  if (top === 'superposition-2mesh') {
+    const va1 = sim.supVa1 ?? 0;
+    const va2 = sim.supVa2 ?? 0;
+    const vaTot = sim.supVaTotal ?? sim.vA;
+    const i31 = sim.supI3_1MA ?? 0;
+    const i32 = sim.supI3_2MA ?? 0;
+    const i3Tot = sim.supI3TotalMA ?? sim.i3MA;
+    return {
+      headerTitle: tr(lang, 'Calcul des tensions · Superposition à 2 sources', 'حساب الجهود · مبرهنة التراكب بمصدرين', 'Voltage Calculation · 2-Source Superposition'),
+      summaryEquation: `V_A = V_A' (${va1.toFixed(2)} V) + V_A'' (${va2.toFixed(2)} V) = ${vaTot.toFixed(2)} V`,
+      steps: [
+        {
+          label: tr(lang, "1. Contribution V_A' due à E₁ seule (E₂ = 0 V)", "1. مساهمة E₁ وحدها V_A' (E₂ = 0V)", "1. Contribution V_A' from E₁ alone (E₂ = 0 V)"),
+          formula: "V_A' = (E₁ / R₁) / (1/R₁ + 1/R₂ + 1/R₃)",
+          substitution: `${p.e1.toFixed(1)} V avec R₂//R₃ → I₃' = ${i31.toFixed(2)} mA`,
+          result: `${va1.toFixed(2)} V`,
+          tone: 'amber',
+        },
+        {
+          label: tr(lang, "2. Contribution V_A'' due à E₂ seule (E₁ = 0 V)", "2. مساهمة E₂ وحدها V_A'' (E₁ = 0V)", "2. Contribution V_A'' from E₂ alone (E₁ = 0 V)"),
+          formula: "V_A'' = (E₂ / R₂) / (1/R₁ + 1/R₂ + 1/R₃)",
+          substitution: `${p.e2.toFixed(1)} V avec R₁//R₃ → I₃'' = ${i32.toFixed(2)} mA`,
+          result: `${va2.toFixed(2)} V`,
+          tone: 'sky',
+        },
+        {
+          label: tr(lang, '3. Somme algébrique réelle (Superposition)', '3. المجموع الجبري الحقيقي (التراكب)', '3. Combined algebraic sum'),
+          formula: "V_A = V_A' + V_A''  |  I₃ = I₃' + I₃''",
+          substitution: `${va1.toFixed(2)} V + ${va2.toFixed(2)} V  ·  I₃ = ${i3Tot.toFixed(2)} mA`,
+          result: `${vaTot.toFixed(2)} V`,
+          tone: 'emerald',
+        },
+      ],
+    };
+  }
+
+  if (top === 'mixed-series-parallel') {
+    const r23 = sim.r23 ?? (p.r2 * p.r3) / (p.r2 + p.r3);
+    const rEq = sim.rEq ?? p.r1 + r23;
+    return {
+      headerTitle: tr(lang, 'Calcul des tensions · Circuit Mixte R₁ + (R₂//R₃)', 'حساب الجهود · الدارة المختلطة R₁ + (R₂//R₃)', 'Voltage Calculation · Mixed R₁ + (R₂//R₃)'),
+      summaryEquation: `E₁ (${p.e1.toFixed(2)} V) = U₁ (${sim.u1.toFixed(2)} V) + V_A (${sim.vA.toFixed(2)} V)`,
+      steps: [
+        {
+          label: tr(lang, '1. Réduction du bloc parallèle R₂₃ = R₂ // R₃', '1. اختزال الكتلة المتوازية R₂ // R₃', '1. Reduce parallel block R₂₃ = R₂ // R₃'),
+          formula: 'R_eq = R₁ + (R₂ × R₃) / (R₂ + R₃)',
+          substitution: `${p.r1} Ω + ${fmtR(r23)} = ${fmtR(rEq)} → I₁ = ${sim.i1MA.toFixed(2)} mA`,
+          result: `${fmtR(rEq)}`,
+          tone: 'emerald',
+        },
+        {
+          label: tr(lang, '2. Chute série U₁ sur R₁', '2. هبوط الجهد المتسلسل U₁ على R₁', '2. Series resistor drop U₁'),
+          formula: 'U₁ = R₁ × I₁',
+          substitution: `${p.r1} Ω × ${(sim.i1MA / 1000).toFixed(4)} A`,
+          result: `${sim.u1.toFixed(2)} V`,
+          tone: 'amber',
+        },
+        {
+          label: tr(lang, '3. Tension commune au nœud A (U₂ = U₃ = V_A)', '3. الجهد المشترك على العقدة A (U₂ = U₃)', '3. Shared Node A voltage (U₂ = U₃ = V_A)'),
+          formula: 'V_A = E₁ − U₁ = R₂₃ × I₁',
+          substitution: `I₂ = ${sim.i2MA.toFixed(2)} mA · I₃ = ${sim.i3MA.toFixed(2)} mA · P_23 = ${sim.loadPowerMW.toFixed(1)} mW`,
+          result: `${sim.vA.toFixed(2)} V`,
+          tone: 'sky',
+        },
+      ],
+    };
+  }
+
+  if (top === 'rc-transient') {
+    const tau = sim.tauSec ?? p.r1 * ((p.capacitanceUF ?? 470) * 1e-6);
+    const ratio = p.timeRatioTau ?? 1.0;
+    const tSec = sim.rcTimeSec ?? ratio * tau;
+    const isCharge = (p.rcPhase ?? 'charge') === 'charge';
+    return {
+      headerTitle: tr(lang, 'Calcul des tensions · Régime transitoire RC (τ = R·C)', 'حساب الجهود · النظام العابر RC (τ = R·C)', 'Voltage Calculation · RC Transient (τ = R·C)'),
+      summaryEquation: isCharge
+        ? `E₁ (${p.e1.toFixed(2)} V) = u_R (${sim.u1.toFixed(2)} V) + u_C (${sim.u2.toFixed(2)} V)`
+        : `0 V = u_R (${sim.u1.toFixed(2)} V) + u_C (${sim.u2.toFixed(2)} V)`,
+      steps: [
+        {
+          label: tr(lang, '1. Constante de temps τ = R₁ × C', '1. ثابت الزمن τ = R₁ × C', '1. Time constant τ = R₁ × C'),
+          formula: 'τ = R₁ × C',
+          substitution: `${p.r1} Ω × ${p.capacitanceUF ?? 470} µF · instant t = ${ratio.toFixed(1)}τ (${tSec.toFixed(2)} s)`,
+          result: `${tau.toFixed(3)} s`,
+          tone: 'emerald',
+        },
+        {
+          label: tr(lang, '2. Tension instantanée du condensateur u_C(t)', '2. الجهد اللحظي للمكثف u_C(t)', '2. Capacitor voltage u_C(t)'),
+          formula: isCharge ? 'u_C(t) = E₁ · (1 − e^(−t/τ))' : 'u_C(t) = E₁ · e^(−t/τ)',
+          substitution: `${p.e1.toFixed(1)} V × ${(sim.chargePct ?? 0).toFixed(1)} %`,
+          result: `${sim.u2.toFixed(2)} V`,
+          tone: 'sky',
+        },
+        {
+          label: tr(lang, '3. Chute instantanée sur R₁ (KVL) & courant i(t)', '3. هبوط الجهد اللحظي على R₁ والتيار i(t)', '3. Resistor drop u_R(t) & current i(t)'),
+          formula: isCharge ? 'u_R(t) = E₁ − u_C(t)' : 'u_R(t) = −u_C(t)',
+          substitution: `i(t) = u_R(t) / R₁ = ${sim.iTotalMA.toFixed(2)} mA`,
+          result: `${sim.u1.toFixed(2)} V`,
+          tone: 'amber',
+        },
+      ],
+    };
+  }
+
+  // CH 11: THÉVENIN EQUIVALENT ('thevenin-equiv')
   const isDual = p.exampleId === 'thevenin-dual-mesh';
   return {
     headerTitle: tr(lang, 'Calcul des tensions · Modèle de Thévenin (E_th, R_th)', 'حساب الجهود · نموذج ثيفنان المكافئ (E_th, R_th)', 'Voltage Calculation · Thévenin Equivalent (E_th, R_th)'),

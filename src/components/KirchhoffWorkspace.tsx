@@ -206,6 +206,52 @@ function buildKirchhoffParamsForChapter(chapterId: number, exampleId?: string): 
         loadConnected: true,
         showTheveninEquivalent: false,
       });
+    case 12:
+      return createDefaultKirchhoffParams({
+        chapterId: 12,
+        exampleId: ex || 'norton-divider',
+        topology: 'norton-equiv',
+        e1: 12.0,
+        e2: 6.0,
+        r1: 2000,
+        r2: 2000,
+        rLoad: 1000,
+        loadConnected: true,
+        showNortonCurrentSource: true,
+      });
+    case 13:
+      return createDefaultKirchhoffParams({
+        chapterId: 13,
+        exampleId: ex || 'superposition-sum',
+        topology: 'superposition-2mesh',
+        e1: ex === 'superposition-opposing' ? 15.0 : 12.0,
+        e2: ex === 'superposition-opposing' ? 3.0 : 6.0,
+        r1: 1000,
+        r2: ex === 'superposition-opposing' ? 2000 : 1000,
+        r3: ex === 'superposition-opposing' ? 1500 : 1000,
+        superpositionMode: 'both',
+      });
+    case 14:
+      return createDefaultKirchhoffParams({
+        chapterId: 14,
+        exampleId: ex || 'mixed-r1-plus-r2r3',
+        topology: 'mixed-series-parallel',
+        e1: 12.0,
+        r1: 1000,
+        r2: 2000,
+        r3: 2000,
+      });
+    case 15:
+      return createDefaultKirchhoffParams({
+        chapterId: 15,
+        exampleId: ex || 'rc-charge-tau',
+        topology: 'rc-transient',
+        e1: 10.0,
+        r1: 2000,
+        capacitanceUF: 470,
+        rcPhase: ex === 'rc-discharge-5tau' ? 'discharge' : 'charge',
+        timeRatioTau: 1.0,
+      });
     default:
       return createDefaultKirchhoffParams({ chapterId });
   }
@@ -287,10 +333,12 @@ export const KirchhoffWorkspace: React.FC<Props> = ({
             />
           </label>
 
-          {/* Secondary source E2 for Dual-Sources, 2-Mesh Millman & Dual-Mesh Thévenin */}
+          {/* Secondary source E2 */}
           {(top === 'dual-sources' ||
             top === 'two-mesh-millman' ||
-            (top === 'thevenin-equiv' && params.exampleId === 'thevenin-dual-mesh')) && (
+            top === 'superposition-2mesh' ||
+            (top === 'thevenin-equiv' && params.exampleId === 'thevenin-dual-mesh') ||
+            (top === 'norton-equiv' && params.exampleId === 'norton-parallel-combine')) && (
             <label className="flex flex-col gap-1 text-xs">
               <div className="flex justify-between font-mono-num">
                 <span className="text-stone-600 dark:text-stone-400">
@@ -351,7 +399,7 @@ export const KirchhoffWorkspace: React.FC<Props> = ({
           )}
 
           {/* R2 */}
-          {top !== 'led-series-kvl' && top !== 'internal-resistance' && (
+          {top !== 'led-series-kvl' && top !== 'internal-resistance' && top !== 'rc-transient' && (
             <label className="flex flex-col gap-1 text-xs">
               <div className="flex justify-between font-mono-num">
                 <span className="text-stone-600 dark:text-stone-400">R₂</span>
@@ -370,7 +418,12 @@ export const KirchhoffWorkspace: React.FC<Props> = ({
           )}
 
           {/* R3 */}
-          {(top === 'series-3r' || top === 'parallel-3' || top === 'two-mesh-millman' || top === 'wheatstone-bridge') && (
+          {(top === 'series-3r' ||
+            top === 'parallel-3' ||
+            top === 'two-mesh-millman' ||
+            top === 'wheatstone-bridge' ||
+            top === 'superposition-2mesh' ||
+            top === 'mixed-series-parallel') && (
             <label className="flex flex-col gap-1 text-xs">
               <div className="flex justify-between font-mono-num">
                 <span className="text-stone-600 dark:text-stone-400">R₃</span>
@@ -388,11 +441,57 @@ export const KirchhoffWorkspace: React.FC<Props> = ({
             </label>
           )}
 
+          {/* Capacitance & Time Ratio for RC Transient */}
+          {top === 'rc-transient' && (
+            <>
+              <label className="flex flex-col gap-1 text-xs">
+                <div className="flex justify-between font-mono-num">
+                  <span className="text-stone-600 dark:text-stone-400">
+                    {tr(lang, 'Condensateur C', 'المكثف C', 'Capacitor C')}
+                  </span>
+                  <span className="font-bold text-sky-700 dark:text-sky-400">
+                    {params.capacitanceUF ?? 470} µF
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="50"
+                  max="1000"
+                  step="10"
+                  value={params.capacitanceUF ?? 470}
+                  onChange={(e) => setParams((p) => ({ ...p, capacitanceUF: Number(e.target.value) }))}
+                  className="accent-sky-600 cursor-pointer"
+                />
+              </label>
+
+              <label className="flex flex-col gap-1 text-xs sm:col-span-2">
+                <div className="flex justify-between font-mono-num">
+                  <span className="text-stone-600 dark:text-stone-400">
+                    {tr(lang, 'Instant temporel t / τ', 'اللحظة الزمنية t / τ', 'Time instant t / τ')}
+                  </span>
+                  <span className="font-bold text-emerald-700 dark:text-emerald-400">
+                    t = {(params.timeRatioTau ?? 1.0).toFixed(1)} τ ({(sim.rcTimeSec ?? 0).toFixed(2)} s)
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="5.5"
+                  step="0.1"
+                  value={params.timeRatioTau ?? 1.0}
+                  onChange={(e) => setParams((p) => ({ ...p, timeRatioTau: Number(e.target.value) }))}
+                  className="accent-emerald-600 cursor-pointer"
+                />
+              </label>
+            </>
+          )}
+
           {/* Load / Bridge Sensor R_L */}
           {(top === 'loaded-divider' ||
             top === 'wheatstone-bridge' ||
             top === 'internal-resistance' ||
-            top === 'thevenin-equiv') && (
+            top === 'thevenin-equiv' ||
+            top === 'norton-equiv') && (
             <label className="flex flex-col gap-1 text-xs">
               <div className="flex justify-between font-mono-num">
                 <span className="text-stone-600 dark:text-stone-400">
@@ -437,7 +536,8 @@ export const KirchhoffWorkspace: React.FC<Props> = ({
           {(top === 'loaded-divider' ||
             top === 'internal-resistance' ||
             top === 'led-series-kvl' ||
-            top === 'thevenin-equiv') && (
+            top === 'thevenin-equiv' ||
+            top === 'norton-equiv') && (
             <button
               type="button"
               onClick={() => {
@@ -477,6 +577,98 @@ export const KirchhoffWorkspace: React.FC<Props> = ({
                 ? tr(lang, 'Vue : Modèle Thévenin (E_th, R_th)', 'العرض: نموذج ثيفينان المكافئ', 'View: Thévenin Model (E_th, R_th)')
                 : tr(lang, 'Basculer → Modèle Thévenin', 'التحويل ← نموذج ثيفينان', 'Switch → Thévenin Equivalent')}
             </button>
+          )}
+
+          {top === 'norton-equiv' && (
+            <button
+              type="button"
+              onClick={() => {
+                playRelayClick(muted, !params.showNortonCurrentSource);
+                setParams((p) => ({ ...p, showNortonCurrentSource: !(p.showNortonCurrentSource ?? true) }));
+              }}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer ${
+                params.showNortonCurrentSource ?? true
+                  ? 'bg-sky-600 text-white border-sky-600'
+                  : 'bg-amber-600 text-white border-amber-600'
+              }`}
+            >
+              {params.showNortonCurrentSource ?? true
+                ? tr(lang, 'Modèle : Norton (I_N // R_N)', 'النموذج: نورتن (I_N // R_N)', 'Model: Norton (I_N // R_N)')
+                : tr(lang, 'Modèle : Thévenin (E_th + R_th)', 'النموذج: ثيفنان (E_th + R_th)', 'Model: Thévenin (E_th + R_th)')}
+            </button>
+          )}
+
+          {top === 'superposition-2mesh' && (
+            <div className="flex flex-wrap items-center gap-1 rounded-lg border border-stone-300 dark:border-stone-700 p-0.5 bg-stone-100 dark:bg-stone-900 text-xs">
+              {(
+                [
+                  { id: 'both', fr: 'Superposition (E₁ + E₂)', ar: 'المصدران (E₁ + E₂)', en: 'Both (E₁ + E₂)' },
+                  { id: 'e1-only', fr: 'E₁ seule (E₂=0)', ar: 'E₁ فقط (E₂=0)', en: 'E₁ only (E₂=0)' },
+                  { id: 'e2-only', fr: 'E₂ seule (E₁=0)', ar: 'E₂ فقط (E₁=0)', en: 'E₂ only (E₁=0)' },
+                ] as const
+              ).map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => {
+                    playRelayClick(muted, m.id !== 'both');
+                    setParams((p) => ({ ...p, superpositionMode: m.id }));
+                  }}
+                  className={`px-2.5 py-1 rounded-md font-semibold cursor-pointer ${
+                    (params.superpositionMode ?? 'both') === m.id
+                      ? m.id === 'both'
+                        ? 'bg-emerald-600 text-white'
+                        : m.id === 'e1-only'
+                        ? 'bg-amber-600 text-white'
+                        : 'bg-sky-600 text-white'
+                      : 'text-stone-600 dark:text-stone-300'
+                  }`}
+                >
+                  {m[lang]}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {top === 'rc-transient' && (
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-1 rounded-lg border border-stone-300 dark:border-stone-700 p-0.5 bg-stone-100 dark:bg-stone-900 text-xs">
+                {(
+                  [
+                    { id: 'charge', fr: 'Charge', ar: 'شحن', en: 'Charge' },
+                    { id: 'discharge', fr: 'Décharge', ar: 'تفريغ', en: 'Discharge' },
+                  ] as const
+                ).map((ph) => (
+                  <button
+                    key={ph.id}
+                    type="button"
+                    onClick={() => {
+                      playRelayClick(muted, ph.id === 'discharge');
+                      setParams((p) => ({ ...p, rcPhase: ph.id }));
+                    }}
+                    className={`px-2.5 py-1 rounded-md font-semibold cursor-pointer ${
+                      (params.rcPhase ?? 'charge') === ph.id
+                        ? 'bg-emerald-600 text-white'
+                        : 'text-stone-600 dark:text-stone-300'
+                    }`}
+                  >
+                    {ph[lang]}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-1 text-[11px] font-mono-num">
+                {[0, 1, 3, 5].map((tauVal) => (
+                  <button
+                    key={tauVal}
+                    type="button"
+                    onClick={() => setParams((p) => ({ ...p, timeRatioTau: tauVal }))}
+                    className="px-2 py-1 rounded border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 cursor-pointer"
+                  >
+                    {tauVal}τ
+                  </button>
+                ))}
+              </div>
+            </div>
           )}
 
           {top === 'led-parallel-trap' && (
@@ -803,8 +995,10 @@ export const KirchhoffWorkspace: React.FC<Props> = ({
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900/70 p-3">
               <div className="text-[11px] text-stone-500 dark:text-stone-400">
-                {params.topology === 'thevenin-equiv'
+                {params.topology === 'thevenin-equiv' || params.topology === 'norton-equiv'
                   ? tr(lang, 'Tension V_AB (Charge)', 'الجهد V_AB (الحمل)', 'Load V_AB')
+                  : params.topology === 'rc-transient'
+                  ? tr(lang, 'Tension u_C(t)', 'جهد المكثف u_C(t)', 'Capacitor u_C(t)')
                   : tr(lang, 'Potentiel V_A', 'جهد العقدة V_A', 'Node V_A')}
               </div>
               <div className="font-mono-num text-lg font-bold text-sky-700 dark:text-sky-400 mt-0.5">
@@ -813,8 +1007,10 @@ export const KirchhoffWorkspace: React.FC<Props> = ({
             </div>
             <div className="rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900/70 p-3">
               <div className="text-[11px] text-stone-500 dark:text-stone-400">
-                {params.topology === 'thevenin-equiv'
+                {params.topology === 'thevenin-equiv' || params.topology === 'norton-equiv'
                   ? tr(lang, 'Courant charge I_L', 'تيار الحمل I_L', 'Load Current I_L')
+                  : params.topology === 'rc-transient'
+                  ? tr(lang, 'Courant i(t)', 'التيار اللحظي i(t)', 'Current i(t)')
                   : tr(lang, 'Courant principal', 'التيار الرئيسي', 'Main Current')}
               </div>
               <div className="font-mono-num text-lg font-bold text-amber-700 dark:text-amber-400 mt-0.5">
@@ -825,14 +1021,22 @@ export const KirchhoffWorkspace: React.FC<Props> = ({
               <div className="text-[11px] text-stone-500 dark:text-stone-400">
                 {params.topology === 'thevenin-equiv'
                   ? tr(lang, 'Équivalent E_th · R_th', 'مكافئ ثيفينان E_th · R_th', 'Thévenin E_th · R_th')
-                  : (params.chapterId === 1 || params.chapterId === 2) && sim.rEq !== undefined
+                  : params.topology === 'norton-equiv'
+                  ? tr(lang, 'Norton I_N · R_N', 'نورتن I_N · R_N', 'Norton I_N · R_N')
+                  : params.topology === 'rc-transient'
+                  ? tr(lang, 'Constante τ = R·C', 'ثابت الزمن τ = R·C', 'Time Constant τ')
+                  : (params.chapterId === 1 || params.chapterId === 2 || params.topology === 'mixed-series-parallel') && sim.rEq !== undefined
                   ? tr(lang, 'Résistance R_eq', 'المقاومة المكافئة R_eq', 'Equivalent R_eq')
                   : tr(lang, 'Bilan ∑U (KVL)', 'ميزان الحلقات ∑U', 'KVL Residual')}
               </div>
               <div className="font-mono-num text-lg font-bold text-emerald-700 dark:text-emerald-400 mt-0.5">
                 {params.topology === 'thevenin-equiv'
                   ? `${(sim.eTh ?? 0).toFixed(2)} V / ${Math.round(sim.rTh ?? 0)} Ω`
-                  : (params.chapterId === 1 || params.chapterId === 2) && sim.rEq !== undefined
+                  : params.topology === 'norton-equiv'
+                  ? `${sim.iNortonMA.toFixed(1)} mA / ${Math.round(sim.rTh)} Ω`
+                  : params.topology === 'rc-transient'
+                  ? `${(sim.tauSec ?? 0).toFixed(2)} s`
+                  : (params.chapterId === 1 || params.chapterId === 2 || params.topology === 'mixed-series-parallel') && sim.rEq !== undefined
                   ? sim.rEq >= 1000
                     ? `${(sim.rEq / 1000).toFixed(2)} kΩ`
                     : `${Math.round(sim.rEq)} Ω`
@@ -841,10 +1045,18 @@ export const KirchhoffWorkspace: React.FC<Props> = ({
             </div>
             <div className="rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900/70 p-3">
               <div className="text-[11px] text-stone-500 dark:text-stone-400">
-                {tr(lang, 'Puissance P_tot', 'القدرة الكلية', 'Total Power')}
+                {params.topology === 'rc-transient'
+                  ? tr(lang, 'Niveau charge (%)', 'نسبة الشحن (%)', 'Charge Level')
+                  : params.topology === 'mixed-series-parallel'
+                  ? tr(lang, 'Puissance R₂//R₃', 'قدرة الحمل R₂//R₃', 'Load Power P₂₃')
+                  : tr(lang, 'Puissance P_tot', 'القدرة الكلية', 'Total Power')}
               </div>
               <div className="font-mono-num text-lg font-bold text-stone-900 dark:text-stone-100 mt-0.5">
-                {sim.totalPowerMW.toFixed(1)} mW
+                {params.topology === 'rc-transient'
+                  ? `${(sim.chargePct ?? 0).toFixed(1)} %`
+                  : params.topology === 'mixed-series-parallel'
+                  ? `${sim.loadPowerMW.toFixed(1)} mW`
+                  : `${sim.totalPowerMW.toFixed(1)} mW`}
               </div>
             </div>
           </div>

@@ -2,6 +2,7 @@
 import { computeAmplifier, ampParamsFromSim } from '../src/utils/amplifier';
 import { computeCatalogSimulation, createDefaultSimParams, R_220, VLED, VS_9V } from '../src/utils/physics';
 import { computeMosfetSimulation, createDefaultMosfetParams, FET_SPECS, MosfetModelId, solveFetDc } from '../src/utils/mosfetPhysics';
+import { computeKirchhoffSimulation, createDefaultKirchhoffParams } from '../src/utils/kirchhoffPhysics';
 
 let failures = 0;
 const check = (name: string, ok: boolean, detail = '') => {
@@ -69,6 +70,24 @@ for (const model of ['irf540n', 'irlz44n', '2n7000'] as MosfetModelId[]) {
   check('Pré-ampli : écrêtage au-delà de ≈ 40 mV', !pre.clipped && preBig.clipped, `V_in max propre = ${(pre.maxCleanVinV * 1000).toFixed(0)} mV`);
   const inverted = run({ exampleId: 'ce-gain' }).avMeasured < 0 && run({ exampleId: 'book-preamp' }).avMeasured > 0;
   check('Phase : émetteur commun inverse, pré-ampli non', inverted);
+}
+
+// 6. Filière Kirchhoff ch. 12-15 : Norton, Superposition, Mixte & RC transitoire
+{
+  const th = computeKirchhoffSimulation(createDefaultKirchhoffParams({ topology: 'thevenin-equiv', e1: 12, r1: 2000, r2: 2000, rLoad: 1000, loadConnected: true }));
+  const no = computeKirchhoffSimulation(createDefaultKirchhoffParams({ topology: 'norton-equiv', e1: 12, r1: 2000, r2: 2000, rLoad: 1000, loadConnected: true }));
+  check('Dualité Thévenin = Norton (V_L, I_L)', Math.abs(th.uLoad - no.uLoad) < 1e-9 && Math.abs(th.iLoadMA - no.iLoadMA) < 1e-9, `V_L=${no.uLoad.toFixed(2)} V, I_L=${no.iLoadMA.toFixed(2)} mA`);
+
+  const sup1 = computeKirchhoffSimulation(createDefaultKirchhoffParams({ topology: 'superposition-2mesh', e1: 12, e2: 6, r1: 1000, r2: 1000, r3: 1000, superpositionMode: 'e1-only' }));
+  const sup2 = computeKirchhoffSimulation(createDefaultKirchhoffParams({ topology: 'superposition-2mesh', e1: 12, e2: 6, r1: 1000, r2: 1000, r3: 1000, superpositionMode: 'e2-only' }));
+  const supBoth = computeKirchhoffSimulation(createDefaultKirchhoffParams({ topology: 'superposition-2mesh', e1: 12, e2: 6, r1: 1000, r2: 1000, r3: 1000, superpositionMode: 'both' }));
+  check('Superposition V_A = V_A1 + V_A2', Math.abs(sup1.vA + sup2.vA - supBoth.vA) < 1e-9, `${sup1.vA.toFixed(2)} + ${sup2.vA.toFixed(2)} = ${supBoth.vA.toFixed(2)} V`);
+
+  const mix = computeKirchhoffSimulation(createDefaultKirchhoffParams({ topology: 'mixed-series-parallel', e1: 12, r1: 1000, r2: 2000, r3: 2000 }));
+  check('Mixte KVL & KCL exacts', Math.abs(mix.kvlLoop1ResidualV) < 1e-9 && Math.abs(mix.kclNodeResidualMA) < 1e-9, `R_eq=${mix.rEq} Ω, I_1=${mix.i1MA.toFixed(2)} mA`);
+
+  const rcTau = computeKirchhoffSimulation(createDefaultKirchhoffParams({ topology: 'rc-transient', e1: 10, r1: 2000, capacitanceUF: 470, rcPhase: 'charge', timeRatioTau: 1.0 }));
+  check('RC Charge à t=1τ ≈ 63.2 % & KVL=0', Math.abs((rcTau.chargePct ?? 0) - 63.212) < 0.05 && Math.abs(rcTau.kvlLoop1ResidualV) < 1e-9, `u_C=${rcTau.u2.toFixed(2)} V (${(rcTau.chargePct ?? 0).toFixed(1)} %)`);
 }
 
 void VS_9V;

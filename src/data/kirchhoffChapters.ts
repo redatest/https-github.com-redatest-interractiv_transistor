@@ -1180,4 +1180,444 @@ export const KIRCHHOFF_CHAPTERS: ChapterDef[] = [
       en: 'Toggle the “Thévenin Equivalent View” switch on the bench to show live that V_L and I_L remain identical after reduction!',
     },
   },
+  {
+    id: 12,
+    slug: 'norton-duality',
+    pageRef: 'Ch. 12 · Norton',
+    title: {
+      fr: 'Théorème de Norton & Dualité (I_N, R_N)',
+      ar: 'مبرهنة نورتن والازدواجية (I_N, R_N)',
+      en: 'Norton’s Theorem & Duality (I_N, R_N)',
+    },
+    subtitle: {
+      fr: 'Transformer toute source de tension réelle en une source de courant idéale I_N en parallèle avec sa résistance R_N = R_th.',
+      ar: 'تحويل أي شبكة خطية إلى مصدر تيار مثالي I_N على التوازي مع مقاومة R_N = R_th ومقارنة الازدواجية مع ثيفنان.',
+      en: 'Convert any linear network into an ideal current source I_N in parallel with R_N = R_th and master Thévenin–Norton duality.',
+    },
+    analogyTitle: {
+      fr: 'Pompe à pression (Thévenin) vs Pompe à débit constant (Norton)',
+      ar: 'مضخة ضغط ثابت (ثيفنان) مقابل مضخة تدفق ثابت (نورتن)',
+      en: 'Pressure Pump (Thévenin) vs Constant-Flow Pump (Norton)',
+    },
+    analogyText: {
+      fr: 'Une citerne en hauteur avec un tuyau étroit (Thévenin) ou une pompe poussant un débit fixe I_N avec une soupape de dérivation R_N en parallèle (Norton) produisent exactement le même jet sur votre robinet de charge R_L !',
+      ar: 'خزان مرتفع بأنبوب ضيق (ثيفنان) أو مضخة تدفع تدفقاً ثابتاً I_N مع صمام تسريب جانبي R_N على التوازي (نورتن) يعطيان نفس الضغط والتدفق تماماً على الحمل R_L.',
+      en: 'An elevated tank with a narrow pipe (Thévenin) or a constant-flow pump shunted by a bypass valve R_N (Norton) deliver the exact same flow and pressure to any load R_L!',
+    },
+    theory: [
+      {
+        fr: 'Étape 1 (Courant de Norton I_N) : court-circuitez mentalement les bornes de sortie A–B (remplacez R_L par un fil). Le courant qui traverse ce court-circuit est exactement I_N = I_cc.',
+        ar: 'الخطوة ١ (تيار نورتن I_N): اقصر طرفي الخرج A–B (استبدل R_L بسلك)؛ التيار المار في هذا القصر يساوي تماماً I_N.',
+        en: 'Step 1 (Norton Current I_N): short terminals A–B (replace R_L with a wire). The short-circuit current flowing from A to B equals I_N.',
+      },
+      {
+        fr: 'Étape 2 (Résistance de Norton R_N) : identique à R_th ! Charge retirée et sources indépendantes éteintes, on mesure la même résistance R_N = R_th entre A et B.',
+        ar: 'الخطوة ٢ (مقاومة نورتن R_N): تساوي تماماً R_th! بعد فصل الحمل وإطفاء المصادر نقيس نفس المقاومة المكافئة بين A و B.',
+        en: 'Step 2 (Norton Resistance R_N): identical to R_th! With R_L removed and sources zeroed, R_N = R_th across A–B.',
+      },
+      {
+        fr: 'Étape 3 (Dualité directe) : on passe d’un modèle à l’autre en une ligne via la loi d’Ohm : I_N = E_th / R_th et inversement E_th = I_N · R_N. Avec R_L branchée, Norton applique un simple diviseur de courant : I_L = I_N · R_N / (R_N + R_L).',
+        ar: 'الخطوة ٣ (الازدواجية المباشرة): I_N = E_th / R_th و E_th = I_N · R_N. وعند وصل الحمل R_L يعطي مجزئ التيار I_L = I_N · R_N / (R_N + R_L).',
+        en: 'Step 3 (Exact Duality): convert freely via E_th = I_N · R_N and I_N = E_th / R_th. Across R_L, Norton uses a simple current divider: I_L = I_N · R_N / (R_N + R_L).',
+      },
+      {
+        fr: 'Super-pouvoir de Norton : lorsque plusieurs branches sources sont en parallèle, il suffit d’additionner leurs courants de Norton (I_N,tot = I_N1 + I_N2) et de combiner R_N = R₁ // R₂ !',
+        ar: 'القوة الخارقة لنورتن: عند تفرّع عدة مصادر على التوازي، نجمع تيارات نورتن مباشرةً (I_N1 + I_N2) ونجمع المقاومات على التوازي!',
+        en: 'Norton’s superpower: when active branches sit in parallel, their Norton currents simply add (I_N,tot = I_N1 + I_N2) with R_N = R₁ // R₂!',
+      },
+    ],
+    formula: 'I_N = E_th / R_th   ·   R_N = R_th   ·   I_L = I_N · R_N / (R_N + R_L)',
+    formulaVars: [
+      { symbol: 'I_N', meaning: { fr: 'Courant de court-circuit de Norton', ar: 'تيار القصر لنورتن', en: 'Norton short-circuit current' }, unit: 'mA' },
+      { symbol: 'R_N', meaning: { fr: 'Résistance parallèle (= R_th)', ar: 'المقاومة الموازية (= R_th)', en: 'Parallel shunt resistance (= R_th)' }, unit: 'Ω' },
+      { symbol: 'I_L', meaning: { fr: 'Courant dévié vers la charge R_L', ar: 'التيار المار في الحمل R_L', en: 'Current divided into load R_L' }, unit: 'mA' },
+    ],
+    examples: [
+      {
+        id: 'norton-divider',
+        pageRef: 'Ex. 12.1',
+        title: { fr: 'Dualité sur pont diviseur (I_N // R_N)', ar: 'الازدواجية على مقسّم الجهد (I_N // R_N)', en: 'Divider Norton Equivalent (I_N // R_N)' },
+        summary: {
+          fr: 'Transformez (E_th, R_th) en (I_N, R_N) et vérifiez que le diviseur de courant donne exactement le même V_L et I_L.',
+          ar: 'حوّل (E_th, R_th) إلى (I_N, R_N) وتحقق أن مجزئ التيار يعطي نفس V_L و I_L بدقة.',
+          en: 'Switch between Norton (I_N // R_N) and Thévenin (E_th + R_th) and verify identical V_L and I_L.',
+        },
+        howItWorks: {
+          fr: 'Dans ce montage, la source E₁ et le pont (R₁, R₂) se réduisent à un générateur de courant I_N = E₁ / R₁ (car si l’on court-circuite A–B, R₂ est court-circuitée à 0 V et tout le courant E₁/R₁ file dans A–B !) en parallèle avec R_N = R₁ // R₂. Ce courant constant I_N arrive au nœud A et se partage entre la résistance interne R_N et la charge R_L selon le diviseur de courant : I_L = I_N · R_N / (R_N + R_L). Basculez entre la vue Norton et Thévenin : la tension V_L et le courant I_L restent strictement identiques.',
+          ar: 'تُختزل الدارة هنا إلى مصدر تيار نورتن I_N = E₁/R₁ (لأن قصر الطرفين A–B يقصر R₂ فيمر كامل تيار E₁/R₁ في القصر) على التوازي مع R_N = R₁ // R₂. عند العقدة A ينقسم التيار I_N بين المقاومة الداخلية R_N والحمل R_L عبر قانون مجزئ التيار: I_L = I_N · R_N / (R_N + R_L)، وبذلك تطابق النتيجة نموذج ثيفنان حرفياً.',
+          en: 'Shorting terminals A–B shorts out R₂, so the entire current E₁/R₁ flows across A–B as I_N, while R_N = R₁ // R₂. At Node A, constant source I_N splits between shunt R_N and load R_L via the current divider I_L = I_N · R_N / (R_N + R_L). Toggling between Norton and Thévenin views proves V_L and I_L stay 100% identical.',
+        },
+        components: ['I_N', 'R_N', 'R_L'],
+      },
+      {
+        id: 'norton-parallel-combine',
+        pageRef: 'Ex. 12.2',
+        title: { fr: 'Addition de 2 sources parallèles (I_N1 + I_N2)', ar: 'جمع مصدرين على التوازي بطريقة نورتن', en: 'Combining Parallel Branches via Norton' },
+        summary: {
+          fr: 'Additionnez deux branches sources (E₁/R₁ + E₂/R₂) en un seul courant I_N,tot pour résoudre un réseau en 3 secondes.',
+          ar: 'اجمع تياري فرعين نشطين (E₁/R₁ + E₂/R₂) في تيار واحد I_N لإيجاد جهد الحمل فوراً.',
+          en: 'Merge two active branches (E₁/R₁ + E₂/R₂) into one combined I_N feeding load R_L.',
+        },
+        howItWorks: {
+          fr: 'Avec deux sources de tension E₁ (en série avec R₁) et E₂ (en série avec R₂) reliées au même nœud A, la méthode Thévenin demande Millman, alors que Norton transforme instantanément chaque branche en source de courant : I_N1 = E₁/R₁ et I_N2 = E₂/R₂. Comme elles sont en parallèle sur le nœud A, leurs courants s’additionnent algébriquement : I_N,tot = I_N1 + I_N2, et leurs conductances s’ajoutent (R_N = R₁ // R₂). On lit aussitôt la tension à vide E_th = I_N,tot · R_N puis I_L sur R_L !',
+          ar: 'عند التقاء مصدرين E₁ (عبر R₁) و E₂ (عبر R₂) في العقدة A، يحوّل نورتن كل فرع فوراً إلى مصدر تيار: I_N1 = E₁/R₁ و I_N2 = E₂/R₂. ولأنهما على التوازي، نجمع التيارين مباشرة I_N,tot = I_N1 + I_N2 مع مقاومة كلية R_N = R₁ // R₂، لنحصل على نفس جهد الحمل في خطوة واحدة.',
+          en: 'With two sources E₁ (via R₁) and E₂ (via R₂) feeding Node A, Norton instantly converts each branch into a current source: I_N1 = E₁/R₁ and I_N2 = E₂/R₂. Because both branches share Node A in parallel, their currents add directly (I_N,tot = I_N1 + I_N2) with combined shunt R_N = R₁ // R₂, solving V_L and I_L in one step!',
+        },
+        components: ['E₁', 'E₂', 'R₁', 'R₂', 'R_L'],
+      },
+    ],
+    prediction: {
+      question: {
+        fr: 'Un générateur de Thévenin possède E_th = 10 V et R_th = 500 Ω. Quel est son modèle équivalent de Norton ?',
+        ar: 'مولّد ثيفنان له E_th = 10V و R_th = 500Ω. ما هو مكافئ نورتن له؟',
+        en: 'A Thévenin source has E_th = 10 V and R_th = 500 Ω. What is its Norton equivalent?',
+      },
+      options: [
+        { fr: 'I_N = 20 mA en parallèle avec R_N = 500 Ω', ar: 'I_N = 20 mA على التوازي مع R_N = 500 Ω', en: 'I_N = 20 mA in parallel with R_N = 500 Ω' },
+        { fr: 'I_N = 20 mA en série avec R_N = 500 Ω', ar: 'I_N = 20 mA على التوالي مع R_N = 500 Ω', en: 'I_N = 20 mA in series with R_N = 500 Ω' },
+        { fr: 'I_N = 5 mA en parallèle avec R_N = 2 kΩ', ar: 'I_N = 5 mA على التوازي مع R_N = 2 kΩ', en: 'I_N = 5 mA in parallel with R_N = 2 kΩ' },
+      ],
+      correctIndex: 0,
+      explanation: {
+        fr: 'I_N = E_th / R_th = 10 V / 500 Ω = 0,020 A = 20 mA, et R_N = R_th = 500 Ω placée EN PARALLÈLE avec la source de courant.',
+        ar: 'I_N = E_th / R_th = 10 / 500 = 20 mA، والمقاومة R_N = 500 Ω تُربط دائماً على التوازي مع مصدر التيار.',
+        en: 'I_N = E_th / R_th = 10 V / 500 Ω = 20 mA, and R_N = R_th = 500 Ω sits IN PARALLEL with the current source.',
+      },
+    },
+    teacherNote: {
+      fr: 'Faites remarquer aux élèves que lorsque R_L est débranchée (à vide), le modèle Norton dissipe de la puissance dans R_N même à vide, alors qu’il produit exactement la même courbe externe sur A–B !',
+      ar: 'نبه الطلاب أن نموذج نورتن المكافئ يصف السلوك الخارجي على الطرفين A–B بدقة متطابقة تماماً مع ثيفنان عند أي حمل R_L.',
+      en: 'Point out that Thévenin and Norton equivalence holds strictly at external terminals A–B for any load R_L, even though their internal power dissipation differs at open circuit.',
+    },
+  },
+  {
+    id: 13,
+    slug: 'superposition-theorem',
+    pageRef: 'Ch. 13 · Superposition',
+    title: {
+      fr: 'Théorème de Superposition (Réseaux à 2 Sources)',
+      ar: 'مبرهنة التراكب (تحليل الشبكات متعددة المصادر)',
+      en: 'Superposition Theorem (Multi-Source Networks)',
+    },
+    subtitle: {
+      fr: 'Résoudre un circuit à plusieurs générateurs en étudiant chaque source isolément, puis en additionnant algébriquement leurs effets.',
+      ar: 'تحليل دارة تحتوي على أكثر من مصدر بدراسة أثر كل مصدر منفرداً ثم جمع الجهود والتيارات جبرياً.',
+      en: 'Solve multi-source linear circuits by activating one source at a time (zeroing all others) and summing their individual responses.',
+    },
+    analogyTitle: {
+      fr: 'Deux vagues qui se croisent dans un canal',
+      ar: 'موجتان تلتقيان في قناة مائية',
+      en: 'Two Ripples Crossing in a Pond',
+    },
+    analogyText: {
+      fr: 'Si deux pierres tombent dans un bassin linéaire, la hauteur totale de l’eau en un point A est simplement la somme de la vague créée par la pierre 1 seule et de la vague créée par la pierre 2 seule.',
+      ar: 'في الأنظمة الخطية، إذا اجتمع تأثير مصدرين، فإن النتيجة النهائية عند أي نقطة تساوي تماماً مجموع أثر كل مصدر كما لو كان يعمل وحده.',
+      en: 'In a linear medium, the total wave height at point A is simply the sum of the wave from source 1 alone plus the wave from source 2 alone.',
+    },
+    theory: [
+      {
+        fr: 'Principe de linéarité : dans tout circuit composé uniquement de résistances et de sources indépendantes, chaque potentiel V_A et chaque courant I_k est proportionnel aux sources.',
+        ar: 'مبدأ الخطية: في أي دارة خطية (مقاومات ومصادر مستقلة)، يكون جهد كل عقدة وتيار كل فرع مجموعاً خطياً لمساهمات المصادر.',
+        en: 'Linearity rule: in any resistor + independent-source network, every node voltage and branch current is a linear combination of the active sources.',
+      },
+      {
+        fr: 'Comment « éteindre » une source ? Une source de tension mise à 0 V devient un FIL (court-circuit) — on ne débranche surtout pas la branche ! (Une source de courant mise à 0 A deviendrait un circuit ouvert).',
+        ar: 'كيف نطفئ مصدراً؟ مصدر الجهد عند إطفائه (0V) يُستبدل بسلك قصر، ولا نقطع الفرع أبداً! أما مصدر التيار فيُفتح (0A).',
+        en: 'How to zero a source: a voltage source set to 0 V becomes a SHORT WIRE (never an open gap!), whereas a zeroed current source becomes an open circuit.',
+      },
+      {
+        fr: 'Méthode en 3 temps : (1) Calculez V_A\' et I\' avec E₁ seule (E₂ = 0 V) ; (2) Calculez V_A\'\' et I\'\' avec E₂ seule (E₁ = 0 V) ; (3) Sommez avec les signes : V_A = V_A\' + V_A\'\' et I_k = I_k\' + I_k\'\'.',
+        ar: 'الخطوات الثلاث: (١) احسب الأثر الأول E₁ فقط (E₂=0)؛ (٢) احسب الأثر الثاني E₂ فقط (E₁=0)؛ (٣) اجمع جبرياً مع مراعاة الإشارة: V_A = V_A\' + V_A\'\'.',
+        en: '3-Step Method: (1) Find V_A\' and I\' with E₁ only (E₂ shorted); (2) Find V_A\'\' and I\'\' with E₂ only (E₁ shorted); (3) Add signed values: V_A = V_A\' + V_A\'\' and I_k = I_k\' + I_k\'\'.',
+      },
+      {
+        fr: 'Attention aux puissances ! La superposition s’applique aux tensions (V) et aux courants (I), mais JAMAIS directement aux puissances (P = R·I² n’est pas linéaire).',
+        ar: 'تحذير مهم: ينطبق التراكب على الجهود والتيارات فقط، ولا ينطبق أبداً على القدرة الكهربائية لأن P = R·I² غير خطية!',
+        en: 'Power trap! Superposition applies strictly to voltages and currents — NEVER add partial powers (P = R·I² is non-linear).',
+      },
+    ],
+    formula: 'V_A = V_A(E₁ seule) + V_A(E₂ seule)   ·   I_k = I_k\' + I_k\'\'   (P ≠ P\' + P\'\')',
+    formulaVars: [
+      { symbol: 'V_A\'', meaning: { fr: 'Contribution au nœud A due à E₁ seule (E₂ = 0 V)', ar: 'مساهمة E₁ وحدها في جهد العقدة', en: 'Node A contribution from E₁ alone (E₂ = 0 V)' }, unit: 'V' },
+      { symbol: 'V_A\'\'', meaning: { fr: 'Contribution au nœud A due à E₂ seule (E₁ = 0 V)', ar: 'مساهمة E₂ وحدها في جهد العقدة', en: 'Node A contribution from E₂ alone (E₁ = 0 V)' }, unit: 'V' },
+      { symbol: 'I₃', meaning: { fr: 'Courant réel total I₃\' + I₃\'\' dans R₃', ar: 'التيار الكلي الفعلي I₃\' + I₃\'\'', en: 'True branch current I₃\' + I₃\'\'' }, unit: 'mA' },
+    ],
+    examples: [
+      {
+        id: 'superposition-sum',
+        pageRef: 'Ex. 13.1',
+        title: { fr: 'Addition directe de 2 contributions (E₁ + E₂)', ar: 'جمع مساهمتين بوضوح (E₁ + E₂)', en: 'Clean Linear Addition (E₁ + E₂)' },
+        summary: {
+          fr: 'Basculez entre « E₁ seule », « E₂ seule » et « Les deux » et constatez que V_A\' + V_A\'\' = V_A au centième près.',
+          ar: 'بدّل بين «E₁ فقط» و«E₂ فقط» و«المصدران معاً» ولاحظ أن V_A\' + V_A\'\' = V_A تماماً.',
+          en: 'Toggle “E₁ only”, “E₂ only”, and “Both active” to watch V_A\' + V_A\'\' sum exactly to real V_A.',
+        },
+        howItWorks: {
+          fr: 'Dans ce réseau symétrique (R₁ = R₂ = R₃ = 1 kΩ), lorsque E₁ = 12 V agit seule (E₂ remplacée par un fil à 0 V), R₂ et R₃ forment 500 Ω en parallèle vers GND : E₁ voit un diviseur 1 kΩ / 500 Ω et produit V_A\' = 4,00 V. Ensuite, avec E₂ = 6 V seule (E₁ mise à 0 V), R₁ // R₃ vaut 500 Ω et produit V_A\'\' = 2,00 V. En activant les deux sources ensemble, le nœud A s’établit exactement à V_A = 4,00 + 2,00 = 6,00 V et I₃ = 4,00 + 2,00 = 6,00 mA !',
+          ar: 'في هذه الشبكة المتناظرة (1kΩ لكل مقاومة): عند تشغيل E₁ = 12V وحدها (مع قصر E₂ للصفر) تصبح R₂//R₃ = 500Ω فنحصل على V_A\' = 4.00V. وعند تشغيل E₂ = 6V وحدها (مع قصر E₁ للصفر) نحصل على V_A\'\' = 2.00V. وبجمع الأثرين نحصل على الجهد الحقيقي V_A = 4.00 + 2.00 = 6.00V وتيار R₃ = 6.00 mA.',
+          en: 'With R₁ = R₂ = R₃ = 1 kΩ: activating E₁ = 12 V alone (shorting E₂ to GND) places R₂ // R₃ = 500 Ω to ground, producing V_A\' = 4.00 V. Activating E₂ = 6 V alone (shorting E₁) yields V_A\'\' = 2.00 V. With both sources active, Node A equals V_A = 4.00 + 2.00 = 6.00 V and I₃ = 4.00 + 2.00 = 6.00 mA!',
+        },
+        components: ['E₁', 'E₂', 'R₁', 'R₂', 'R₃'],
+      },
+      {
+        id: 'superposition-opposing',
+        pageRef: 'Ex. 13.2',
+        title: { fr: 'Courants partiels de signes opposés', ar: 'تراكب تيارات متعاكسة الاتجاه', en: 'Opposing Partial Branch Currents' },
+        summary: {
+          fr: 'Observez comment E₁ pousse du courant à rebours dans R₂ (−I₂\'), que l’addition algébrique avec +I₂\'\' corrige automatiquement.',
+          ar: 'شاهد كيف يدفع E₁ تياراً سالباً عكسياً في R₂ وكيف يصحح الجمع الجبري الاتجاه الفعلي بدقة.',
+          en: 'Watch E₁ push reverse current (−I₂\') through R₂, and see algebraic addition with +I₂\'\' resolve the true flow.',
+        },
+        howItWorks: {
+          fr: 'Avec E₁ = 15 V bien plus forte que E₂ = 3 V et des résistances dissymétriques, l’état « E₁ seule » montre un courant I₂\' négatif (l’eau coule de A vers la masse à travers R₂). Dans l’état « E₂ seule », E₂ injecte au contraire un courant positif I₂\'\' de R₂ vers A. Lorsqu’on superpose les deux états, la somme algébrique I₂ = I₂\' + I₂\'\' reste négative : cela prouve que dans le circuit réel, E₁ impose sa tension au nœud A (V_A > E₂) et refoule du courant dans la branche 2.',
+          ar: 'عندما يكون E₁ = 15V أكبر بكثير من E₂ = 3V، ينتج عن تشغيل E₁ وحدها تيار عكسي سالب I₂\' في الفرع الثاني. أما E₂ وحدها فتدفع تياراً موجباً I₂\'\'. عند جمع الأثرين جبرياً تبقى المحصلة I₂ = I₂\' + I₂\'\' سالبة، مما يثبت أن جهد العقدة A يرتفع فوق E₂ ويرتد التيار نحو المصدر الثاني.',
+          en: 'With E₁ = 15 V dominating E₂ = 3 V, State 1 (E₁ only) drives a negative current I₂\' toward shorted E₂. State 2 (E₂ only) pushes positive I₂\'\' into Node A. Summing them algebraically gives negative net I₂ = I₂\' + I₂\'\', proving V_A exceeds E₂ in the live network.',
+        },
+        components: ['E₁ (15V)', 'E₂ (3V)', 'R₁', 'R₂', 'R₃'],
+      },
+    ],
+    prediction: {
+      question: {
+        fr: 'Dans un circuit linéaire à 2 sources, E₁ seule donne I₃\' = +4 mA et E₂ seule donne I₃\'\' = +2 mA. Quelle est la puissance dans R₃ (1 kΩ) lorsque les deux sources agissent ensemble ?',
+        ar: 'في دارة خطية بمصدرين، يعطي E₁ وحده I₃\' = +4mA ويعطي E₂ وحده I₃\'\' = +2mA. ما هي القدرة على المقاومة R₃ = 1kΩ عند عمل المصدرين معاً؟',
+        en: 'In a linear 2-source network, E₁ alone gives I₃\' = +4 mA and E₂ alone gives I₃\'\' = +2 mA. What is the power in R₃ (1 kΩ) with both sources active?',
+      },
+      options: [
+        { fr: '36 mW (car I₃ = 4 + 2 = 6 mA, donc P = R·I₃² = 1k × 0,006²)', ar: '36 mW (لأن I₃ = 4 + 2 = 6mA فـ P = 1k × 0.006²)', en: '36 mW (since I₃ = 4 + 2 = 6 mA, P = R·I₃² = 36 mW)' },
+        { fr: '20 mW (somme de P\' = 16 mW et P\'\' = 4 mW)', ar: '20 mW (مجموع القدرتين 16 + 4)', en: '20 mW (adding P\' = 16 mW and P\'\' = 4 mW)' },
+        { fr: '12 mW', ar: '12 mW', en: '12 mW' },
+      ],
+      correctIndex: 0,
+      explanation: {
+        fr: 'Superposez d’abord les courants (I₃ = 4 + 2 = 6 mA), puis seulement calculez la puissance : P = 1000 × (0,006)² = 36 mW ≠ 16 + 4 mW !',
+        ar: 'نجمع التيارات أولاً (I₃ = 6mA) ثم نحسب القدرة: P = 1000 × 0.006² = 36 mW، لأن القدرة دالة تربيعية لا تقبل التراكب!',
+        en: 'Always superpose currents first (I₃ = 4 + 2 = 6 mA), then square to find power: P = 1 kΩ × (6 mA)² = 36 mW ≠ 16 + 4 mW!',
+      },
+    },
+    teacherNote: {
+      fr: 'Utilisez les 3 boutons de mode (« E₁ seule », « E₂ seule », « Superposition réelle ») pour faire calculer aux élèves V_A\' + V_A\'\' de tête avant de cliquer sur le bouton final !',
+      ar: 'استخدم أزرار التبديل الثلاثة ليحسب الطلاب V_A\' + V_A\'\' ذهنياً قبل الضغط على وضع التراكب الكامل.',
+      en: 'Use the 3 mode buttons (“E₁ only”, “E₂ only”, “Both”) so students mentally add V_A\' + V_A\'\' before revealing the combined state!',
+    },
+  },
+  {
+    id: 14,
+    slug: 'mixed-series-parallel',
+    pageRef: 'Ch. 14 · Mixte & Adaptation',
+    title: {
+      fr: 'Circuits Mixtes Série–Parallèle & Adaptation',
+      ar: 'الدارات المختلطة (توالي–توازي) ومواءمة القدرة',
+      en: 'Mixed Series–Parallel Circuits & Power Matching',
+    },
+    subtitle: {
+      fr: 'Réduire un réseau combinant série et parallèle étape par étape, et découvrir le théorème d’adaptation maximale de puissance.',
+      ar: 'تبسيط الدارات التي تجمع بين التوالي والتوازي خطوة بخطوة، واكتشاف شرط نقل أقصى قدرة كهربائية للحمل.',
+      en: 'Reduce combined series–parallel resistor ladders step-by-step and discover the Maximum Power Transfer condition.',
+    },
+    analogyTitle: {
+      fr: 'Un tronc commun suivi d’une fourche à 2 canaux',
+      ar: 'قناة رئيسية تتفرع بعدها إلى مسارين متوازيين',
+      en: 'One Main Trunk Feeding a Twin Fork',
+    },
+    analogyText: {
+      fr: 'Toute l’eau passe d’abord dans l’étranglement R₁ (série), puis arrive à l’embranchement A où elle choisit entre deux sorties parallèles R₂ et R₃ vers le bassin 0 V.',
+      ar: 'يمر كامل التدفق أولاً عبر المقاومة المتسلسلة R₁، ثم يصل إلى العقدة A لينقسم بين الفرعين المتوازيين R₂ و R₃ نحو الأرضي.',
+      en: 'All current first flows through upstream series resistor R₁, then reaches Node A where it splits across parallel outlets R₂ and R₃ to ground.',
+    },
+    theory: [
+      {
+        fr: 'Règle d’or de réduction : on simplifie toujours de l’intérieur vers l’extérieur ! D’abord le bloc parallèle R₂₃ = (R₂ · R₃) / (R₂ + R₃), puis on l’additionne en série avec R₁ : R_eq = R₁ + R₂₃.',
+        ar: 'قاعدة الاختزال الذهبية: ابدأ بالجزء المتوازي الداخلي R₂₃ = (R₂·R₃)/(R₂+R₃)، ثم اجمعه على التوالي مع R₁ لتحصل على R_eq = R₁ + R₂₃.',
+        en: 'Inside-out reduction rule: first collapse the parallel pair R₂₃ = (R₂·R₃)/(R₂+R₃), then add upstream series R₁: R_eq = R₁ + R₂₃.',
+      },
+      {
+        fr: 'Ensuite, on « remonte » le circuit : le courant total vaut I₁ = E₁ / R_eq, donc U₁ = R₁ · I₁ et le nœud A se trouve à V_A = E₁ − U₁ = R₂₃ · I₁.',
+        ar: 'بعدها نحسب التيار الرئيسي I₁ = E₁ / R_eq، ثم هبوط الجهد الأول U₁ = R₁·I₁، فيكون جهد العقدة V_A = E₁ − U₁ = R₂₃·I₁.',
+        en: 'Back-substitution: total current is I₁ = E₁ / R_eq, giving U₁ = R₁·I₁ and midpoint Node A voltage V_A = E₁ − U₁ = R₂₃·I₁.',
+      },
+      {
+        fr: 'Division du courant au nœud A : comme R₂ et R₃ sont en parallèle sous la même tension V_A, I₂ = V_A / R₂ et I₃ = V_A / R₃, avec exactement I₁ = I₂ + I₃ (KCL).',
+        ar: 'توزيع التيار عند العقدة A: لأن R₂ و R₃ على التوازي، يتحملان نفس الجهد V_A، ويكون I₂ = V_A/R₂ و I₃ = V_A/R₃ ومجموعهما I₁.',
+        en: 'Current split at Node A: sharing voltage V_A, parallel branches carry I₂ = V_A / R₂ and I₃ = V_A / R₃ with I₁ = I₂ + I₃.',
+      },
+      {
+        fr: 'Adaptation maximale de puissance : pour une source E₁ d’impédance série R₁, la puissance reçue par la charge R₂₃ est maximale lorsque R₂₃ = R₁ (P_max = E₁² / (4·R₁), avec un rendement de 50 %).',
+        ar: 'نقل أقصى قدرة: لمصدر E₁ بمقاومة متسلسلة R₁، تصل القدرة الواصلة للحمل R₂₃ إلى ذروتها عندما R₂₃ = R₁ تماماً (بكفاءة 50%).',
+        en: 'Maximum Power Transfer: given source E₁ with series R₁, load block power P₂₃ peaks precisely when R₂₃ = R₁ (yielding P_max = E₁² / (4R₁) at 50% efficiency).',
+      },
+    ],
+    formula: 'R₂₃ = (R₂·R₃)/(R₂+R₃)   ·   R_eq = R₁ + R₂₃   ·   P_max ⟺ R₂₃ = R₁',
+    formulaVars: [
+      { symbol: 'R₂₃', meaning: { fr: 'Résistance équivalente du bloc parallèle R₂ // R₃', ar: 'مكافئ التوازي R₂ // R₃', en: 'Equivalent resistance of R₂ // R₃' }, unit: 'Ω' },
+      { symbol: 'R_eq', meaning: { fr: 'Résistance totale vue par E₁ (R₁ + R₂₃)', ar: 'المقاومة الكلية التي يراها المصدر', en: 'Total resistance seen by E₁' }, unit: 'Ω' },
+      { symbol: 'P_load', meaning: { fr: 'Puissance dissipée dans le bloc (R₂ // R₃)', ar: 'القدرة المستهلكة في كتلة الحمل', en: 'Power delivered to (R₂ // R₃)' }, unit: 'mW' },
+    ],
+    examples: [
+      {
+        id: 'mixed-r1-plus-r2r3',
+        pageRef: 'Ex. 14.1',
+        title: { fr: 'Échelle mixte classique : R₁ + (R₂ // R₃)', ar: 'تحليل سلم مختلط: R₁ + (R₂ // R₃)', en: 'Classic Ladder: R₁ + (R₂ // R₃)' },
+        summary: {
+          fr: 'Réduisez R₂ // R₃, trouvez R_eq, remontez au nœud V_A et vérifiez KVL + KCL simultanément.',
+          ar: 'اختزل R₂ // R₃، احسب R_eq، ثم أوجد جهد العقدة V_A وتيارات الفروع.',
+          en: 'Collapse R₂ // R₃, compute R_eq, solve V_A, and verify both KVL and KCL live.',
+        },
+        howItWorks: {
+          fr: 'Avec R₁ = 1 kΩ en série suivie de deux résistances parallèles R₂ = 2 kΩ et R₃ = 2 kΩ : le bloc parallèle équivaut à R₂₃ = 2k // 2k = 1 kΩ. Mis en série avec R₁, la pile 12 V voit R_eq = 1k + 1k = 2 kΩ, ce qui fixe le courant principal à I₁ = 12 V / 2 kΩ = 6,0 mA. R₁ chute U₁ = 6,0 V et laisse V_A = 6,0 V sur les deux branches parallèles, qui se partagent exactement I₂ = 3,0 mA et I₃ = 3,0 mA.',
+          ar: 'مع R₁ = 1kΩ متبوعة بتوازي R₂ = 2kΩ و R₃ = 2kΩ: يساوي المكافئ الموازي R₂₃ = 1kΩ، فتصبح المقاومة الكلية R_eq = 1k + 1k = 2kΩ. يسحب المصدر 12V تياراً كلياً I₁ = 6.0 mA، فينقسم الجهد 6V على R₁ و 6V على العقدة A، ويتوزع التيار بالتساوي 3.0 mA في كل فرع.',
+          en: 'With R₁ = 1 kΩ feeding parallel pair R₂ = 2 kΩ and R₃ = 2 kΩ: the parallel block collapses to R₂₃ = 1 kΩ. Total resistance is R_eq = 1k + 1k = 2 kΩ, drawing I₁ = 12 V / 2 kΩ = 6.0 mA. R₁ drops 6.0 V, leaving V_A = 6.0 V across both parallel branches so I₂ = 3.0 mA and I₃ = 3.0 mA.',
+        },
+        components: ['E₁', 'R₁', 'R₂', 'R₃'],
+      },
+      {
+        id: 'mixed-max-power',
+        pageRef: 'Ex. 14.2',
+        title: { fr: 'Théorème d’adaptation maximale (R₂₃ = R₁)', ar: 'نقل أقصى قدرة عند التوافق (R₂₃ = R₁)', en: 'Maximum Power Transfer (R₂₃ = R₁)' },
+        summary: {
+          fr: 'Faites glisser R₂ ou R₃ autour de la valeur d’équilibre R₂₃ = R₁ = 1 kΩ et observez P_charge chuter des deux côtés du pic !',
+          ar: 'حرّك قيم R₂ أو R₃ حول التوازن R₂₃ = R₁ وشاهد كيف تنخفض قدرة الحمل عند الابتعاد في أي اتجاه!',
+          en: 'Slide R₂ or R₃ away from R₂₃ = R₁ = 1 kΩ and watch load power drop on both sides of the peak!',
+        },
+        howItWorks: {
+          fr: 'Si R₂₃ est trop petite, le courant I₁ est fort mais V_A s’effondre près de 0 V (donc P = V_A·I₁ est faible). Si R₂₃ est trop grande, V_A monte vers 12 V mais I₁ devient minuscule (donc P est aussi faible !). Le compromis exact qui maximise le produit V_A × I₁ survient lorsque la charge équivalente égale la résistance série R₁ (R₂ // R₃ = R₁ = 1 kΩ) : V_A = 6 V, I₁ = 6 mA et P_max = 36,0 mW !',
+          ar: 'إذا كانت R₂₃ صغيرة جداً يرتفع التيار لكن ينهار الجهد V_A؛ وإذا كانت كبيرة جداً يرتفع الجهد لكن يتضاءل التيار. لذا تبلغ القدرة المنقولة للحمل P = V_A·I₁ ذروتها عند التعادل الدقيق R₂₃ = R₁ = 1kΩ فتصل إلى 36.0 mW.',
+          en: 'If R₂₃ is too small, current is high but V_A collapses; if too large, V_A rises near E₁ but current vanishes. Peak load power P = V_A·I₁ occurs precisely at the sweet spot R₂₃ = R₁ = 1 kΩ (V_A = 6 V, I₁ = 6 mA, P_max = 36.0 mW)!',
+        },
+        components: ['E₁', 'R₁ (Source)', 'R₂ // R₃ (Charge)'],
+      },
+    ],
+    prediction: {
+      question: {
+        fr: 'Dans un circuit mixte alimenté en 12 V avec R₁ = 1 kΩ en série suivi de R₂ = 2 kΩ en parallèle avec R₃ = 2 kΩ, quelle est la valeur de R_eq totale ?',
+        ar: 'في دارة مختلطة بجهد 12V مع R₁ = 1kΩ على التوالي، متبوعة بفرعين متوازيين R₂ = 2kΩ و R₃ = 2kΩ. ما قيمة المقاومة المكافئة R_eq؟',
+        en: 'In a 12 V mixed circuit with series R₁ = 1 kΩ feeding parallel R₂ = 2 kΩ and R₃ = 2 kΩ, what is total R_eq?',
+      },
+      options: [
+        { fr: '2,0 kΩ (car 2k // 2k = 1k, puis 1k + 1k = 2k)', ar: '2.0 kΩ (لأن 2k // 2k = 1k ثم نضيف 1k توالياً)', en: '2.0 kΩ (2k // 2k = 1k, plus 1k in series = 2k)' },
+        { fr: '5,0 kΩ (1k + 2k + 2k)', ar: '5.0 kΩ (مجموع الثلاث مقاومات)', en: '5.0 kΩ (1k + 2k + 2k)' },
+        { fr: '1,5 kΩ', ar: '1.5 kΩ', en: '1.5 kΩ' },
+      ],
+      correctIndex: 0,
+      explanation: {
+        fr: 'R₂ // R₃ = (2k × 2k)/(2k + 2k) = 1,0 kΩ. Ensuite on additionne R₁ en série : R_eq = 1,0 + 1,0 = 2,0 kΩ → I₁ = 6 mA.',
+        ar: 'مكافئ التوازي R₂ // R₃ = 1.0 kΩ، وبإضافته على التوالي مع R₁ يصبح المجموع R_eq = 2.0 kΩ.',
+        en: 'First R₂ // R₃ = 1.0 kΩ, then adding series R₁ gives R_eq = 1.0 + 1.0 = 2.0 kΩ (so I₁ = 6 mA).',
+      },
+    },
+    teacherNote: {
+      fr: 'Sur l’Ex. 14.2, demandez aux élèves de doubler puis diviser par 2 R₃ : ils verront immédiatement que la puissance délivrée à la charge diminue dans LES DEUX sens autour de R₂₃ = R₁.',
+      ar: 'في المثال 14.2، اطلب من الطلاب تغيير R₃ صعوداً وهبوطاً ليكتشفوا بأنفسهم أن ذروة القدرة تقع عند التساوي R₂₃ = R₁.',
+      en: 'In Ex. 14.2, have students vary R₃ both up and down from balance to witness load power dropping on either side of R₂₃ = R₁.',
+    },
+  },
+  {
+    id: 15,
+    slug: 'rc-transient-tau',
+    pageRef: 'Ch. 15 · Circuits RC',
+    title: {
+      fr: 'Circuits RC en Régime Variable (τ = R · C)',
+      ar: 'دارات RC في النظام العابر (ثابت الزمن τ = R · C)',
+      en: 'RC Transient Circuits & Time Constant (τ = R · C)',
+    },
+    subtitle: {
+      fr: 'Appliquer la loi des mailles à chaque instant t lors de la charge et de la décharge d’un condensateur : E = R·i(t) + u_C(t).',
+      ar: 'تطبيق قانون الحلقات عند كل لحظة t أثناء شحن وتفريغ المكثف: E = R·i(t) + u_C(t) وفهم ثابت الزمن τ.',
+      en: 'Apply KVL at every instant t during capacitor charging and discharging: E = R·i(t) + u_C(t) with time constant τ = R·C.',
+    },
+    analogyTitle: {
+      fr: 'Un réservoir élastique rempli à travers un goulot R',
+      ar: 'خزان ماء يُملأ عبر أنبوب ضيق المقاومة R',
+      en: 'Filling an Elastic Tank Through a Narrow Valve R',
+    },
+    analogyText: {
+      fr: 'Au tout début (t = 0), le réservoir C est vide (u_C = 0 V) : toute la pression E s’applique sur le goulot R et le débit i(0) est maximal ! À mesure que le niveau u_C monte, l’écart E − u_C diminue et le remplissage ralentit exponentiellement.',
+      ar: 'عند البداية (t = 0) يكون الخزان C فارغاً (u_C = 0V)، فيتحمل الأنبوب R كامل الضغط ويكون التدفق أعظمياً! ومع امتلاء المكثف يقل فرق الضغط E − u_C ويتباطأ الشحن تدريجياً.',
+      en: 'At t = 0 the tank C is empty (u_C = 0 V), so full pressure E drops across valve R and initial current is peak. As u_C climbs, E − u_C shrinks and charging slows exponentially.',
+    },
+    theory: [
+      {
+        fr: 'La loi des mailles reste vraie à CHAQUE milliseconde : à tout instant t de la charge, E₁ = u_R(t) + u_C(t), où u_R(t) = R₁ · i(t).',
+        ar: 'قانون الحلقات يظل صحيحاً في كل لحظة: E₁ = u_R(t) + u_C(t) طوال عملية الشحن.',
+        en: 'KVL holds at EVERY millisecond: at any instant t during charge, E₁ = u_R(t) + u_C(t) where u_R(t) = R₁ · i(t).',
+      },
+      {
+        fr: 'Constante de temps τ = R₁ · C (en secondes si R en Ω et C en Farads) : elle mesure la vitesse du circuit. À t = 1τ, le condensateur atteint exactement 63,2 % de E₁ (1 − e⁻¹ ≈ 0,632).',
+        ar: 'ثابت الزمن τ = R₁ · C (بالثانية): يحدد سرعة استجابة الدارة. عند t = 1τ يبلغ جهد المكثف 63.2% من جهد المصدر.',
+        en: 'Time constant τ = R₁ · C (in seconds): sets circuit speed. At t = 1τ, capacitor voltage reaches exactly 63.2% of E₁ (1 − e⁻¹).',
+      },
+      {
+        fr: 'Régime permanent à 5τ : à t = 5τ, e⁻⁵ ≈ 0,0067, soit 99,3 % de charge (et 0,7 % lors d’une décharge). En pratique, un circuit RC a fini sa transition après 5τ !',
+        ar: 'الاستقرار عند 5τ: عند t = 5τ يصل الشحن إلى 99.3% (وينخفض التفريغ إلى 0.7%)، مما يعني اكتمال الانتقال عملياً.',
+        en: 'Steady state at 5τ: e⁻⁵ ≈ 0.0067 means 99.3% charged (or 0.7% remaining on discharge). Practically, transition finishes after 5τ!',
+      },
+      {
+        fr: 'Continuité de u_C : la tension aux bornes d’un condensateur NE PEUT PAS sauter instantanément. En décharge (source mise à 0 V), u_C(t) décroît selon E₁·e^(−t/τ) et le courant s’inverse (u_R = −u_C).',
+        ar: 'استمرارية الجهد: لا يمكن لجهد المكثف أن يقفز لحظياً. وعند التفريغ يتناقص أسياً وفق E₁·e^(−t/τ) وينعكس اتجاه التيار.',
+        en: 'Voltage continuity: capacitor voltage u_C cannot jump instantaneously. During discharge, u_C(t) = E₁·e^(−t/τ) while current reverses (u_R = −u_C).',
+      },
+    ],
+    formula: 'τ = R · C   ·   Charge : u_C(t) = E·(1 − e^(−t/τ))   ·   Décharge : u_C(t) = E·e^(−t/τ)',
+    formulaVars: [
+      { symbol: 'τ', meaning: { fr: 'Constante de temps R₁ × C', ar: 'ثابت الزمن R₁ × C', en: 'Time constant R₁ × C' }, unit: 's' },
+      { symbol: 'u_C(t)', meaning: { fr: 'Tension instantanée du condensateur', ar: 'الجهد اللحظي للمكثف', en: 'Instantaneous capacitor voltage' }, unit: 'V' },
+      { symbol: 'u_R(t)', meaning: { fr: 'Chute sur R₁ = E₁ − u_C(t) en charge', ar: 'هبوط الجهد اللحظي على المقاومة', en: 'Instantaneous resistor drop' }, unit: 'V' },
+    ],
+    examples: [
+      {
+        id: 'rc-charge-tau',
+        pageRef: 'Ex. 15.1',
+        title: { fr: 'Charge exponentielle & point clé t = 1τ (63,2 %)', ar: 'الشحن الأسي والنقطة المرجعية t = 1τ (63.2%)', en: 'Exponential Charge & t = 1τ (63.2%)' },
+        summary: {
+          fr: 'Déplacez le curseur temporel t/τ de 0 à 5τ : observez u_C monter pendant que u_R et i(t) décroissent en gardant u_R + u_C = E₁.',
+          ar: 'حرّك منزلق الزمن t/τ من 0 إلى 5τ وشاهد ارتفاع u_C وتناقص u_R مع بقاء المجموع مساوياً لـ E₁.',
+          en: 'Scrub the time slider t/τ from 0 to 5τ and watch u_C climb as u_R & i(t) decay while u_R + u_C = E₁.',
+        },
+        howItWorks: {
+          fr: 'Avec E₁ = 10 V, R₁ = 2 kΩ et C = 470 µF, la constante de temps vaut τ = 2000 × 0,00047 = 0,94 s. À t = 0, le condensateur agit comme un court-circuit (u_C = 0 V) et R₁ encaisse tout : i(0) = 5,0 mA. À t = 1τ (0,94 s), u_C atteint 6,32 V (63,2 %) et u_R tombe à 3,68 V. À t = 5τ (4,70 s), u_C vaut 9,93 V et le courant s’annule quasi totalement.',
+          ar: 'بقيم E₁ = 10V و R₁ = 2kΩ و C = 470µF يكون ثابت الزمن τ = 0.94 ثانية. عند t = 0 يتصرف المكثف كقصر (u_C = 0V) ويكون التيار الأعظمي 5.0 mA. عند t = 1τ يبلغ u_C = 6.32V (بنسبة 63.2%)، وعند t = 5τ يبلغ 9.93V ويتلاشى التيار.',
+          en: 'With E₁ = 10 V, R₁ = 2 kΩ, C = 470 µF, time constant τ = 0.94 s. At t = 0, uncharged C acts like a short (u_C = 0 V) so I(0) = 5.0 mA. At t = 1τ (0.94 s), u_C hits 6.32 V (63.2%) and u_R drops to 3.68 V. By t = 5τ (4.70 s), u_C reaches 9.93 V and current fades near zero.',
+        },
+        components: ['E₁ (10V)', 'R₁ (2kΩ)', 'C (470µF)'],
+      },
+      {
+        id: 'rc-discharge-5tau',
+        pageRef: 'Ex. 15.2',
+        title: { fr: 'Décharge du condensateur & seuil des 5τ', ar: 'تفريغ المكثف حتى الاستقرار 5τ', en: 'Capacitor Discharge & 5τ Decay' },
+        summary: {
+          fr: 'Source retirée (0 V), le condensateur se vide dans R₁ : à 1τ il reste 36,8 %, à 5τ il ne reste que 0,7 %.',
+          ar: 'بعد فصل المصدر (0V)، يتفرغ المكثف عبر R₁: عند 1τ يتبقى 36.8%، وعند 5τ يتبقى 0.7% فقط.',
+          en: 'With supply removed (0 V), C discharges back through R₁: 36.8% remains at 1τ, down to 0.7% at 5τ.',
+        },
+        howItWorks: {
+          fr: 'Initialement chargé à 10 V, le condensateur devient l’unique source de la maille lorsque l’alimentation est basculée sur la masse (0 V). La loi des mailles impose alors 0 − u_R(t) − u_C(t) = 0, soit u_R(t) = −u_C(t) : le courant s’écoule donc en sens inverse de C vers GND à travers R₁. Après 1τ il ne reste que 3,68 V (36,8 %), et à 5τ le condensateur est considéré comme déchargé (0,07 V).',
+          ar: 'عندما يبدأ المكثف مشحوناً بـ 10V ويُغلق المسار نحو الأرضي (0V)، يصبح المكثف نفسه مصدر التيار وتفرض الحلقة u_R(t) = −u_C(t)، فينعكس التيار عبر R₁. عند t = 1τ يتبقى 3.68V (36.8%) ثم يفرغ تماماً تقريباً عند t = 5τ (0.07V).',
+          en: 'Starting charged at 10 V with the left rail switched to GND (0 V), capacitor C drives reverse current back through R₁ so KVL gives 0 − u_R − u_C = 0 (u_R = −u_C). Voltage decays to 3.68 V (36.8%) at 1τ and 0.07 V (0.7%) by 5τ.',
+        },
+        components: ['R₁', 'C (Chargé)', 'Chrono t/τ'],
+      },
+    ],
+    prediction: {
+      question: {
+        fr: 'Un condensateur initialement vide est chargé sous 10 V à travers R = 10 kΩ et C = 100 µF. Quelle tension u_C aura-t-il après 1,0 seconde ?',
+        ar: 'مكثف فارغ يُشحن بمصدر 10V عبر R = 10kΩ و C = 100µF. كم يصبح جهده u_C بعد ثانية واحدة؟',
+        en: 'An empty capacitor charges from 10 V through R = 10 kΩ and C = 100 µF. What is u_C after 1.0 second?',
+      },
+      options: [
+        { fr: '6,32 V (car τ = 10k × 100µF = 1,0 s, donc t = 1τ = 63,2 %)', ar: '6.32 V (لأن τ = 10k × 100µF = 1.0 s، أي t = 1τ)', en: '6.32 V (since τ = 10k × 100µF = 1.0 s → 63.2%)' },
+        { fr: '5,00 V (la moitié de 10 V)', ar: '5.00 V (نصف الجهد)', en: '5.00 V (half of 10 V)' },
+        { fr: '10,0 V (charge instantanée)', ar: '10.0 V (شحن فوري)', en: '10.0 V (instant charge)' },
+      ],
+      correctIndex: 0,
+      explanation: {
+        fr: 'τ = 10 000 Ω × 100×10⁻⁶ F = 1,0 s ! À t = 1τ, la charge atteint toujours 1 − e⁻¹ ≈ 63,2 % de la tension finale, soit 6,32 V.',
+        ar: 'τ = 10000 × 0.0001 = 1.0 ثانية! وعند t = 1τ يبلغ جهد الشحن دائماً 63.2% من الجهد النهائي، أي 6.32V.',
+        en: 'τ = 10,000 Ω × 100 µF = 1.0 s! At t = 1τ, charging always reaches 1 − e⁻¹ ≈ 63.2% of E, which is 6.32 V.',
+      },
+    },
+    teacherNote: {
+      fr: 'Faites remarquer aux élèves sur le graphe du « Schéma & Bilan » que la tangente à l’origine (t = 0) coupe l’asymptote E₁ exactement en t = τ !',
+      ar: 'أشر للطلاب على المنحنى في تبويب «المخطط» إلى أن المماس عند t = 0 يقطع خط الجهد النهائي E₁ عند t = τ بالضبط!',
+      en: 'Point out on the Schematic scope curve that the initial tangent slope at t = 0 intersects the E₁ asymptote right at t = τ!',
+    },
+  },
 ];
